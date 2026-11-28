@@ -46,14 +46,14 @@
       url = "github:shaneplunkett/vex-code";
       flake = false;
     };
-    llm-agents.url = "github:numtide/llm-agents.nix/91fde7b18469fbc0938d6ab04566463bc3ba3395";
+    llm-agents.url = "github:numtide/llm-agents.nix/fc31d67554879bb5690c718a384fa40dd1b46cb4";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
-      url = "github:homebrew/homebrew-core/7afb77d35cc4c0fac5f0bc20abb44b370bea3975";
+      url = "github:homebrew/homebrew-core/e1f90b3bf981eb44d7d3d797533639776be630c5";
       flake = false;
     };
     homebrew-cask = {
-      url = "github:homebrew/homebrew-cask/35af16d52a1195b63378ee163ccc0a334e7f99fb";
+      url = "github:homebrew/homebrew-cask/d47de7ea51cb03adaa78ab8af4ef876254af9542";
       flake = false;
     };
     omniwm = {
@@ -163,7 +163,7 @@
         pkgs:
         let
           cf = pkgs.writeShellScriptBin "cf" ''
-            exec ${pkgs.nodejs_22}/bin/npx --yes cf@1.0.0-rc.2 "$@"
+            exec ${pkgs.nodejs_22}/bin/npx --yes cf@1.0.0-rc.6 "$@"
           '';
           check = [
             pkgs.git
