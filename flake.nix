@@ -493,7 +493,7 @@
           homelab.guest = {
             host = "pve";
             memory = 3072;
-            disk = 16;
+            disk = 32;
             mac = "BC:24:11:21:E0:4E";
             vlans = [
               {
