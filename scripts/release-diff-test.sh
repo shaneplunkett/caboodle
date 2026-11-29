@@ -1,11 +1,12 @@
 #!/bin/sh
 # Tests scripts/release-diff.sh against a throwaway repo and hosts it plays
-# here, so it reaches no machine and evaluates nothing. A fake ssh answers the
-# generations question from a line per host and runs anything else against a
-# fake nix, whose stores are folders of closures under $work/stores. A fake
-# quietly.sh names the system main "built" after the host and the commit's
-# subject. Passes print to stdout and failures to stderr, so scripts/check.sh
-# can stay quiet about the passes.
+# here, so it reaches no machine, asks GitHub nothing and evaluates nothing. A
+# fake ssh answers the generations question from a line per host and runs
+# anything else against a fake nix, whose stores are folders of closures under
+# $work/stores. A fake gh answers from the pull requests written down under
+# $work/github. A fake quietly.sh names the system main "built" after the host
+# and the commit's subject. Passes print to stdout and failures to stderr, so
+# scripts/check.sh can stay quiet about the passes.
 set -eu
 
 script="$(cd "$(dirname "$0")" && pwd)/release-diff.sh"
@@ -33,7 +34,7 @@ not_ok() {
   failures=$((failures + 1))
 }
 
-mkdir -p "$work/bin" "$work/hosts" "$work/repo/scripts"
+mkdir -p "$work/bin" "$work/hosts" "$work/github/landed"
 
 cat >"$work/bin/hostname" <<'SHIM'
 #!/bin/sh
@@ -87,6 +88,58 @@ case "\$1 \$2" in
 esac
 SHIM
 
+cat >"$work/bin/gh" <<SHIM
+#!/bin/sh
+for filter; do :; done
+case "\$1 \$2" in
+  "pr list") jq -r -s "\$filter" "$work/github/merged" ;;
+  "api repos/shaneplunkett/caboodle/commits/"*)
+    commit="\${2#*/commits/}"
+    commit="\${commit%/pulls}"
+    if [ -e "$work/github/landed/\$commit" ]; then
+      jq -r "\$filter" "$work/github/landed/\$commit"
+    fi
+    ;;
+  *)
+    echo "fake gh: unexpected \$*" >&2
+    exit 1
+    ;;
+esac
+SHIM
+
+# Main on GitHub. The checkout is cloned before anything but the first commit
+# lands, so its origin/main is stale until the script fetches.
+git init --quiet --initial-branch=main "$work/upstream"
+commit() {
+  GIT_COMMITTER_DATE="$2" git -C "$work/upstream" commit --quiet --allow-empty --message "$1"
+  git -C "$work/upstream" rev-parse HEAD
+}
+# A pull request, when GitHub merged it, and the commits it landed as.
+merged() {
+  number="$1"
+  at="$2"
+  shift 2
+  for landed in "$@"; do
+    echo "[{\"number\":$number}]" >"$work/github/landed/$landed"
+  done
+  echo "{\"number\":$number,\"mergedAt\":\"$at\",\"mergeCommit\":{\"oid\":\"$landed\"}}" >>"$work/github/merged"
+}
+commit older 2026-11-27T09:58:33+11:00 >/dev/null
+git clone --quiet "$work/upstream" "$work/repo"
+mkdir "$work/repo/scripts"
+
+# The weekly bump, eleven seconds after an unrelated merge. GitHub stamps a
+# merge commit a second before the mergedAt the script is given.
+merged_at=2026-11-28T18:34:01Z
+before="$(commit before 2026-11-28T18:33:49Z)"
+merged 135 2026-11-28T18:33:50Z "$before"
+merged 136 "$merged_at" "$(commit bump 2026-11-28T18:34:00Z)"
+second="$(commit second 2026-11-28T18:42:19Z)"
+merged 137 2026-11-28T18:42:20Z "$second"
+# A bump made by hand lands as its two commits, rebased in the same second.
+rebased_at=2026-11-28T19:00:01Z
+merged 138 "$rebased_at" "$(commit rebased-one 2026-11-28T19:00:00Z)" "$(commit rebased-two 2026-11-28T19:00:00Z)"
+
 cat >"$work/repo/scripts/quietly.sh" <<SHIM
 #!/bin/sh
 for ref; do :; done
@@ -101,22 +154,9 @@ if [ "\$host" = broken ]; then
 fi
 echo "/nix/store/\$host-at-\$(git log -1 --format=%s "\$commit")"
 SHIM
-chmod +x "$work/bin/hostname" "$work/bin/ssh" "$work/bin/nix" "$work/repo/scripts/quietly.sh"
+chmod +x "$work/bin/hostname" "$work/bin/ssh" "$work/bin/nix" "$work/bin/gh" "$work/repo/scripts/quietly.sh"
 
-# Main as the weekly bump leaves it. GitHub stamped the bump's merge commit a
-# second before the mergedAt the script is given.
-merged_at=2026-11-28T18:34:01Z
-git init --quiet --initial-branch=main "$work/repo"
 cd "$work/repo"
-commit() {
-  GIT_COMMITTER_DATE="$2" git commit --quiet --allow-empty --message "$1"
-}
-commit older 2026-11-27T09:58:33+11:00
-commit before 2026-11-28T11:44:10+11:00
-commit bump 2026-11-28T18:34:00Z
-commit second 2026-11-28T18:42:19Z
-git update-ref refs/remotes/origin/main HEAD
-before="$(git rev-parse HEAD~2)"
 
 # What each host answers: whether a generation came after the bump, its newest
 # one from before, the system it runs, and its kernel.
@@ -137,13 +177,13 @@ in_store() {
 touch "$work/hosts/runner"
 
 plays guest yes -
-in_store runner guest-at-before guest-now
+in_store runner guest-at-before guest-at-second guest-now
 
 plays kept yes system-41-link
 in_store kept system-41-link kept-now
 
 plays byhand no system-7-link
-in_store runner byhand-now byhand-at-second
+in_store runner byhand-now byhand-at-rebased-two
 
 plays broken yes -
 
@@ -153,13 +193,13 @@ in_store cache cached-at-before cached-now
 
 plays alone no -
 in_store alone alone-now
-in_store runner alone-at-second
+in_store runner alone-at-rebased-two
 cat >>"$work/stores/alone/alone-now" <<'CLOSURE'
 /nix/store/bbbb-openssl-3.5.0
 /nix/store/cccc-openssl-3.5.0.drv
 /nix/store/dddd-nixpkgs-source
 CLOSURE
-echo /nix/store/eeee-openssl-3.6.0 >>"$work/stores/runner/alone-at-second"
+echo /nix/store/eeee-openssl-3.6.0 >>"$work/stores/runner/alone-at-rebased-two"
 
 plays lost yes -
 in_store runner lost-now
@@ -196,7 +236,7 @@ fi
 has asleep "a host that can't be reached is skipped with SSH's reason" \
   "asleep couldn't be reached, so no diff: ssh: connect to host asleep port 22: Connection timed out"
 
-has guest "a guest with one generation diffs from what main built before the bump" \
+has guest "a guest with one generation diffs from what main built under the bump, however close the merge before" \
   "compared on runner: /nix/store/guest-at-before -> /nix/store/guest-now"
 has guest "and says which commit that was" \
   "(no generation from before the bump, so from what main built at $before: /nix/store/guest-at-before -> /nix/store/guest-now)"
@@ -212,10 +252,10 @@ else
   ok "and costs no evaluation"
 fi
 
-has byhand "a hand-switched host diffs from what it runs to what main builds" \
-  "compared on runner: /nix/store/byhand-now -> /nix/store/byhand-at-second"
+has byhand "a hand-switched host diffs from what it runs to what main builds, fetched first" \
+  "compared on runner: /nix/store/byhand-now -> /nix/store/byhand-at-rebased-two"
 has byhand "and says it isn't switched yet" \
-  "(not switched yet: /nix/store/byhand-now -> /nix/store/byhand-at-second)"
+  "(not switched yet: /nix/store/byhand-now -> /nix/store/byhand-at-rebased-two)"
 
 has cached "a closure the runner dropped is compared through the cache" \
   "compared on cache: /nix/store/cached-at-before -> /nix/store/cached-now"
@@ -231,9 +271,31 @@ lacks alone "sources aren't packages" source
 has lost "a closure in no store is skipped by name" \
   "lost's two systems aren't both in a store this can read, so no diff"
 
-PATH="$work/bin:$PATH" "$script" 2026-11-27T09:59:00+11:00 guest >"$work/out" 2>"$work/stderr" || true
-has guest "a bump with less than a minute of main before it is skipped by name" \
-  "guest kept no generation from before the bump and main has no commit that old, so no diff"
+PATH="$work/bin:$PATH" "$script" "$rebased_at" guest >"$work/out" 2>"$work/stderr" || true
+has guest "a bump that landed as two commits diffs from what main built under the first" \
+  "(no generation from before the bump, so from what main built at $second: /nix/store/guest-at-second -> /nix/store/guest-now)"
+
+PATH="$work/bin:$PATH" "$script" 2026-11-28T18:34:00Z guest byhand >"$work/out" 2>"$work/stderr" || true
+has guest "a time no pull request merged at leaves a guest skipped by name" \
+  "guest kept no generation from before the bump and the commit before it couldn't be found, so no diff"
+if grep -q "pull request" "$work/stderr"; then
+  ok "and says so on stderr"
+else
+  not_ok "stderr was: $(cat "$work/stderr")"
+fi
+has byhand "and a hand-switched host still gets its diff" \
+  "compared on runner: /nix/store/byhand-now -> /nix/store/byhand-at-rebased-two"
+
+git remote set-url origin "$work/gone"
+if PATH="$work/bin:$PATH" "$script" "$merged_at" byhand >"$work/out" 2>"$work/stderr"; then
+  not_ok "a main it can't fetch should stop the run"
+elif [ -s "$work/out" ]; then
+  not_ok "a main it can't fetch still printed: $(cat "$work/out")"
+elif ! grep -q "couldn't fetch origin/main" "$work/stderr"; then
+  not_ok "a main it can't fetch (stderr was: $(cat "$work/stderr"))"
+else
+  ok "a main it can't fetch stops the run, since a stale one would pass for what main builds"
+fi
 
 if [ "$failures" -gt 0 ]; then
   echo "$failures failed" >&2
