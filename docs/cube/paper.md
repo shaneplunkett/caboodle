@@ -95,6 +95,40 @@ an Anthropic key. From `modules/agenix`:
 } | agenix -e paperless-gpt-env.age
 ```
 
+## Gotenberg
+
+Gotenberg turns Office documents and emails into PDFs for Paperless. It's
+held at 8.40.0, from the `nixpkgs-gotenberg8` flake input, which is the
+nixpkgs commit the hive ran before nixpkgs moved to Gotenberg 9. Its
+LibreOffice comes from the same commit, because Gotenberg 8 drives
+LibreOffice through a script built against that exact copy. Chromium still
+comes from the current nixpkgs.
+
+Paperless speaks the Gotenberg 8 API. Gotenberg 9 renamed the `pdfa` form
+field to `nativePdfa` and moved `/forms/pdfengines/` to `/forms/pdf/`, so
+on 9 every Office and email import fails with a 400 or a 404. Upstream
+closed paperless-ngx/paperless-ngx#14839 with "we dont support v9 yet".
+
+To check the pin is in place, send Gotenberg the field Paperless sends. On
+the host, 8 answers 200 and 9 answers 400:
+
+```sh
+echo hello > note.txt
+curl -o /dev/null -w '%{http_code}\n' -F files=@note.txt \
+  -F pdfa=PDF/A-2b http://127.0.0.1:3000/forms/libreoffice/convert
+```
+
+- **Nothing updates the pinned LibreOffice.** It opens whatever lands in
+  the inbox, so the pin shouldn't outlive its reason.
+- **Renovate leaves the input alone** because of a rule in `renovate.json`.
+  Without it, Renovate moves any commit-pinned input to its repo's newest
+  commit, which has no Gotenberg 8.
+- **The pin goes when Paperless's release notes say it supports Gotenberg
+  9.** `rg gotenberg8` finds every piece: the input in `flake.nix` and
+  `flake.lock`, the Renovate rule, and `services.gotenberg` in
+  `modules/services/paperless`. Once it's gone, the check above answers
+  400, so upload a `.docx` and an `.eml` instead.
+
 ## Backups
 
 The nightly backup runs Paperless's exporter first and backs up its output,
