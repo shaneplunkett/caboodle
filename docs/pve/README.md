@@ -39,6 +39,16 @@ works with PVE's networking half up.
 - **SSH in over the LAN, not Tailscale.** A switch can restart tailscaled
   and drop the session halfway.
 
+## Rebooting
+
+A reboot takes every guest on PVE down for about three minutes, and two
+things follow it:
+
+- **Home Assistant treats it as a power cut** and turns lights and plugs
+  off ([home](home.md#after-a-power-cut)).
+- **Cube's plex, arr, music and dlna lose the NAS while PVE is away.** The
+  mounts are `soft`, so they pick the shares up again without help.
+
 ## Changing the network
 
 A mistake in `br0` or the uplink cuts PVE off the LAN, and SSH with it, so
