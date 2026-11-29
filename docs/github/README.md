@@ -49,11 +49,15 @@ dispatching workflow lives in the `ai-skills` repo and needs the App's
 
 `.github/workflows/renovate.yml` runs Renovate as the App from a hosted
 runner, every day from 10:47 UTC: 21:47 in Melbourne's summer, 20:47 in
-winter. GitHub starts a scheduled run well after its cron, four to six hours
-late through the first week, so the window Renovate opens pull requests in
-is Saturday from 8pm through to Sunday 9am, Melbourne time: wide enough that
-a late Saturday run still lands inside it, and Sunday's run doesn't. Only
-that run opens pull requests; the other days refresh one that's still open.
+winter. GitHub starts a scheduled run hours after its cron, up to eleven and
+a half in the first month, which put one start at 9:16 the next morning. So
+the window Renovate opens pull requests in is Saturday from 8pm through to
+Sunday noon, Melbourne time: wide enough that a Saturday run that late still
+lands inside it, while Friday's lands on Saturday morning and Sunday's can't
+start before Sunday night. Only Saturday's run opens pull requests, in
+practice early on Sunday morning; the other days refresh one that's still
+open. A Saturday run that starts after noon opens nothing and still goes
+green, so the only sign is a week without the two pull requests.
 Run workflow on its Actions page runs it now, and ticking `now` there opens
 the pull requests whatever the time, which is how to prove the whole chain
 by hand. The repo's rules are in `renovate.json`; the global ones are the
