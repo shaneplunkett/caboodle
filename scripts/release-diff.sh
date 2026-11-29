@@ -7,16 +7,23 @@
 #   scripts/release-diff.sh <merged-at> <host>...
 #
 # <merged-at> is when the bump landed on main, as gh pr view prints mergedAt.
-# A host with a system generation newer than that was deployed by the merge,
-# and its diff runs on the host, from its newest generation before the bump to
-# the one it runs. A host with none is switched by hand, so its diff is from
-# what it runs to what main builds for it: that closure is evaluated here and
+# A host with a system generation newer than that was deployed by the merge.
+# If it still has a generation from before the bump, its diff runs on the host,
+# from the newest of those to the one it runs. A guest doesn't: it cleans up to
+# one generation after every deploy (modules/guest.nix), so its diff is from
+# what main built for it before the bump to what it runs. A host with no newer
+# generation is switched by hand, so its diff is from what it runs to what main
+# builds for it now. Either way the closure main built is evaluated here and
 # the two are compared on the runner, which built it, or on this Mac for a Mac,
 # then through the cache, and when the host's system is in no store but its
 # own, by the names in the two closures, which drops the sizes and pairs
-# nothing. Each host is reached as the generated SSH config names it, with the
-# user its homelab.sshUser sets. The Deck and the MacBooks are often asleep; a
-# host that can't be reached is skipped, with SSH's reason.
+# nothing. The commit before the bump is the last one on origin/main from more
+# than a minute before <merged-at>, because GitHub stamps mergedAt a second or
+# so after the merge commit. Each host is reached as the generated SSH config
+# names it, with the user its homelab.sshUser sets. The Deck and the MacBooks
+# are often asleep; a host that can't be reached is skipped, with SSH's reason,
+# and so is one whose diff fails, so every host gets a diff or a line saying
+# why it has none.
 set -eu
 
 merged_at="$1"
@@ -26,6 +33,7 @@ main="$(git -C "$root" rev-parse origin/main)"
 cache="http://cache.home.arpa:5000"
 me="$(hostname -s)"
 since="$(date -u -d "$merged_at" +%s 2>/dev/null || date -u -j -f '%Y-%m-%dT%H:%M:%SZ' "$merged_at" +%s)"
+before="$(git -C "$root" rev-list -1 --first-parent --before="$((since - 60))" origin/main)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -51,7 +59,8 @@ compare_on() {
   fi
 }
 
-# The newest system generation made before the bump, and whether any came after.
+# The newest system generation made before the bump, or - when none is left,
+# and whether any came after.
 cat >"$tmp/generations" <<EOF
   cd /nix/var/nix/profiles
   old=""; oldt=0; after=no
@@ -61,39 +70,72 @@ cat >"$tmp/generations" <<EOF
       if [ "\$t" -gt "\$oldt" ]; then old=\$g; oldt=\$t; fi
     else after=yes; fi
   done
-  echo "\$after /nix/var/nix/profiles/\$old \$(readlink /run/current-system) \$(uname -s)"
+  echo "\$after \${old:--} \$(readlink /run/current-system) \$(uname -s)"
 EOF
 
 names="sed 's|^/nix/store/[a-z0-9]*-||' | grep -v -e '\\.drv\$' -e '-source\$' | sort -u"
 
-for host in "$@"; do
-  echo "# $host"
+# The system main built for the host at a commit.
+built() {
+  "$root/scripts/quietly.sh" nix eval --raw "github:shaneplunkett/caboodle/$1#$attr"
+}
+
+# The names in a closure, from the host's store or the one its systems are
+# compared in, whichever holds it.
+closure_names() {
+  run_on "$host" "nix path-info -r $1 2>/dev/null | $names" >"$2" 2>/dev/null || true
+  [ -s "$2" ] || compare_on "$where" "nix path-info -r $1 2>/dev/null | $names" >"$2" 2>/dev/null || true
+  [ -s "$2" ]
+}
+
+diff_host() {
   if ! state="$(run_on "$host" "$(cat "$tmp/generations")" 2>"$tmp/ssh-error")"; then
     echo "$host couldn't be reached, so no diff: $(tail -n 1 "$tmp/ssh-error")"
-    echo
-    continue
+    return
   fi
   read -r after old current kernel <<EOF
 $state
 EOF
-  if [ "$after" = yes ]; then
-    run_on "$host" "nix store diff-closures $old $current"
-    echo
-    continue
+  if [ "$after" = yes ] && [ "$old" != - ]; then
+    run_on "$host" "nix store diff-closures /nix/var/nix/profiles/$old $current" ||
+      echo "$host couldn't compare its generations, so no diff"
+    return
   fi
   case "$kernel" in
     Darwin) attr="darwinConfigurations.$host.system" where=local ;;
     *) attr="nixosConfigurations.$host.config.system.build.toplevel" where=runner ;;
   esac
-  new="$("$root/scripts/quietly.sh" nix eval --raw "github:shaneplunkett/caboodle/$main#$attr")"
-  echo "(not switched yet: $current -> $new)"
-  if compare_on "$where" "nix store diff-closures $current $new 2>/dev/null || nix store diff-closures --store $cache $current $new 2>/dev/null"; then
-    echo
-    continue
+  if [ "$after" = no ]; then
+    from="$current"
+    if ! to="$(built "$main")"; then
+      echo "$host doesn't evaluate on main, so no diff"
+      return
+    fi
+    echo "(not switched yet: $from -> $to)"
+  elif [ -z "$before" ]; then
+    echo "$host kept no generation from before the bump and main has no commit that old, so no diff"
+    return
+  else
+    to="$current"
+    if ! from="$(built "$before")"; then
+      echo "$host kept no generation from before the bump and doesn't evaluate at $before, so no diff"
+      return
+    fi
+    echo "(no generation from before the bump, so from what main built at $before: $from -> $to)"
   fi
-  echo "(by name only: $host's system is in no store but its own)"
-  run_on "$host" "nix path-info -r $current | $names" >"$tmp/old"
-  compare_on "$where" "nix path-info -r $new | $names" >"$tmp/new"
-  diff "$tmp/old" "$tmp/new" | grep '^[<>]' | sed 's/^</-/; s/^>/+/' || true
+  if compare_on "$where" "nix store diff-closures $from $to 2>/dev/null || nix store diff-closures --store $cache $from $to 2>/dev/null"; then
+    return
+  fi
+  if closure_names "$from" "$tmp/from" && closure_names "$to" "$tmp/to"; then
+    echo "(by name only: $host's system is in no store but its own)"
+    diff "$tmp/from" "$tmp/to" | grep '^[<>]' | sed 's/^</-/; s/^>/+/' || true
+    return
+  fi
+  echo "$host's two systems aren't both in a store this can read, so no diff"
+}
+
+for host in "$@"; do
+  echo "# $host"
+  diff_host
   echo
 done
