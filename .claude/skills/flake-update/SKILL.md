@@ -42,10 +42,13 @@ Then:
 - Per host: `scripts/release-diff.sh <merged-at> <host>...` with the
   `mergedAt` of the first pull request to land and every host in the hive.
   The hosts are the files under `hosts/`, where `dns.nix` is `dns1` and
-  `dns2`. A deployed host diffs its own generations; a hand-switched one
+  `dns2`. A deployed guest keeps one generation, so it diffs what `main`
+  built for it before the bump against what it runs; a hand-switched host
   (PVE, Cube, the runner, the desktop, the Deck, the Macs) diffs what it
   runs against what `main` builds for it, so those lines are what Shane
-  will get when she switches. A host that's asleep is skipped and named.
+  will get when she switches. A host that's asleep, or whose diff fails,
+  is skipped and named with the reason. Each host costs one evaluation of
+  15 to 60 seconds, so run the whole hive in the background.
 - Warnings: build the hive on the old and new lock through
   `scripts/quietly.sh colmena build --on <host> --option eval-cache false`
   (a cached eval prints no warnings) and keep the `evaluation warning:`
