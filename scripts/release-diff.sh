@@ -17,25 +17,55 @@
 # the two are compared on the runner, which built it, or on this Mac for a Mac,
 # then through the cache, and when the host's system is in no store but its
 # own, by the names in the two closures, which drops the sizes and pairs
-# nothing. The commit before the bump is the last one on origin/main from more
-# than a minute before <merged-at>, because GitHub stamps mergedAt a second or
-# so after the merge commit. Each host is reached as the generated SSH config
-# names it, with the user its homelab.sshUser sets. The Deck and the MacBooks
-# are often asleep; a host that can't be reached is skipped, with SSH's reason,
-# and so is one whose diff fails, so every host gets a diff or a line saying
-# why it has none.
+# nothing. Each host is reached as the generated SSH config names it, with the
+# user its homelab.sshUser sets. The Deck and the MacBooks are often asleep; a
+# host that can't be reached is skipped, with SSH's reason, and so is one whose
+# diff fails, so every host gets a diff or a line saying why it has none.
+#
+# What main builds now is origin/main, fetched first, because a stale one would
+# pass for it. What main built before the bump is the commit under the pull
+# request GitHub merged at <merged-at>. Commit times can't say which that is: a
+# merge commit is stamped a second before its mergedAt, and two pull requests
+# can merge seconds apart.
 set -eu
 
 merged_at="$1"
 shift
 root="$(git rev-parse --show-toplevel)"
+repo=shaneplunkett/caboodle
+if ! git -C "$root" fetch --quiet origin main; then
+  echo "release-diff: couldn't fetch origin/main, and a stale one would pass for what main builds" >&2
+  exit 1
+fi
 main="$(git -C "$root" rev-parse origin/main)"
 cache="http://cache.home.arpa:5000"
 me="$(hostname -s)"
 since="$(date -u -d "$merged_at" +%s 2>/dev/null || date -u -j -f '%Y-%m-%dT%H:%M:%SZ' "$merged_at" +%s)"
-before="$(git -C "$root" rev-list -1 --first-parent --before="$((since - 60))" origin/main)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+
+# The commit main was at before the bump: the first parent of the earliest
+# commit the bump's pull request landed as. A squash lands as one commit and a
+# rebase merge as one for each of the pull request's own, and GitHub lists the
+# pull request against every one of them.
+commit_before_bump() {
+  bump="$(gh pr list --repo "$repo" --base main --state merged --limit 100 --json number,mergedAt,mergeCommit \
+    --jq ".[] | select((.mergedAt | fromdateiso8601) == $since) | \"\(.number) \(.mergeCommit.oid)\"")" || return
+  read -r number commit <<EOF
+$bump
+EOF
+  if [ -z "$commit" ]; then
+    echo "release-diff: none of the last 100 pull requests merged to main has mergedAt $merged_at" >&2
+    return 1
+  fi
+  while :; do
+    commit="$(git -C "$root" rev-parse --verify --quiet "$commit^")" || return
+    landed="$(gh api "repos/$repo/commits/$commit/pulls" --jq '.[].number')" || return
+    echo "$landed" | grep -qx "$number" || break
+  done
+  echo "$commit"
+}
+before="$(commit_before_bump)" || before=""
 
 run_on() {
   host="$1"
@@ -77,7 +107,7 @@ names="sed 's|^/nix/store/[a-z0-9]*-||' | grep -v -e '\\.drv\$' -e '-source\$' |
 
 # The system main built for the host at a commit.
 built() {
-  "$root/scripts/quietly.sh" nix eval --raw "github:shaneplunkett/caboodle/$1#$attr"
+  "$root/scripts/quietly.sh" nix eval --raw "github:$repo/$1#$attr"
 }
 
 # The names in a closure, from the host's store or the one its systems are
@@ -113,7 +143,7 @@ EOF
     fi
     echo "(not switched yet: $from -> $to)"
   elif [ -z "$before" ]; then
-    echo "$host kept no generation from before the bump and main has no commit that old, so no diff"
+    echo "$host kept no generation from before the bump and the commit before it couldn't be found, so no diff"
     return
   else
     to="$current"
