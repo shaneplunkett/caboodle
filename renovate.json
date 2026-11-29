@@ -81,6 +81,16 @@
         "docker"
       ],
       "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Paperless needs Gotenberg 8, which nixpkgs has dropped, so this input stays at a commit that still has it. docs/cube/paper.md says when the pin can go",
+      "matchManagers": [
+        "nix"
+      ],
+      "matchDepNames": [
+        "nixpkgs-gotenberg8"
+      ],
+      "enabled": false
     }
   ]
 }

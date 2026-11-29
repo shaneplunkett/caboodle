@@ -1,11 +1,14 @@
 {
   config,
+  inputs,
   lib,
   nodes,
+  pkgs,
   ...
 }:
 let
   cfg = config.services.paperless;
+  gotenberg8 = import inputs.nixpkgs-gotenberg8 { inherit (pkgs.stdenv.hostPlatform) system; };
   secrets = config.age.secrets;
   envHash = builtins.hashFile "sha256" secrets.paperless-env.file;
 in
@@ -83,6 +86,11 @@ in
       PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT = "https://api.openai.com/v1";
       PAPERLESS_AI_LLM_EMBEDDING_MODEL = "text-embedding-3-small";
     };
+  };
+
+  services.gotenberg = {
+    package = gotenberg8.gotenberg;
+    libreoffice.package = gotenberg8.libreoffice;
   };
 
   systemd.services =
