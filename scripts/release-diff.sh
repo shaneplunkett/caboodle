@@ -60,7 +60,7 @@ EOF
   fi
   while :; do
     commit="$(git -C "$root" rev-parse --verify --quiet "$commit^")" || return
-    landed="$(gh api "repos/$repo/commits/$commit/pulls" --jq '.[].number')" || return
+    landed="$(gh api "repos/$repo/commits/$commit/pulls" --paginate --jq '.[].number')" || return
     echo "$landed" | grep -qx "$number" || break
   done
   echo "$commit"

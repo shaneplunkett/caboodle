@@ -48,10 +48,11 @@ Then:
   runs against what `main` builds for it, so those lines are what Shane
   will get when she switches. A host that's asleep, or whose diff fails,
   is skipped and named with the reason. The script fetches `origin/main`
-  and finds the commit under the bump from the pull request merged at
-  exactly that `mergedAt`, so a time no pull request merged at leaves the
-  guests skipped. Every guest and hand-switched host it reaches costs one
-  evaluation of 15 to 60 seconds, so run the whole hive in the background.
+  and asks GitHub, through a signed-in `gh`, for the pull request merged at
+  exactly that `mergedAt`, to find the commit under the bump; a time no pull
+  request merged at leaves the guests skipped. Each guest it diffs that way
+  and each hand-switched host costs one evaluation of 15 to 60 seconds, so
+  run the whole hive in the background.
 - Warnings: build the hive on the old and new lock through
   `scripts/quietly.sh colmena build --on <host> --option eval-cache false`
   (a cached eval prints no warnings) and keep the `evaluation warning:`
