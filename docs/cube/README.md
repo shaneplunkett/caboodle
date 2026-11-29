@@ -32,6 +32,14 @@ for up to 30 seconds each, but they're `nofail`: if PVE is down at boot,
 Incus starts anyway so dns2 and monitoring come up, and plex, arr, music
 and dlna see an empty folder. The first gotcha below fixes that.
 
+Boot holds `network-online` until `br0` has its IPv4 address
+(`--interface=br0` on the wait), so the mounts never run before DHCP
+answers. Without it the wait counts the uplink port as the online link and
+finishes as soon as `br0` is configured, which the router's IPv6 advert does
+about two seconds before the lease lands. Both mounts then fail with
+`Network is unreachable`, and plex doesn't start at all, because one of its
+disks is a folder inside the share.
+
 Immich's library stays on photos' own disk, on purpose: restic backs up
 guest disks and never the NAS, so a library on the NAS would have no offsite
 copy.

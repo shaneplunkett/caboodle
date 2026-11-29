@@ -30,6 +30,7 @@ in
     };
 
     systemd.network = {
+      wait-online.extraArgs = [ "--interface=br0" ];
       netdevs.br0 = {
         netdevConfig = {
           Kind = "bridge";
