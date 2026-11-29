@@ -42,4 +42,9 @@ in
       insecure-oidc-allow-unverified-email = true;
     };
   };
+
+  systemd.services.oauth2-proxy = {
+    startLimitIntervalSec = 0;
+    serviceConfig.RestartSec = "5s";
+  };
 }
