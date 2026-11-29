@@ -398,7 +398,7 @@
             mac = "BC:24:11:AA:D1:7C";
             mounts = {
               "/mnt/media" = "/mnt/media";
-              "/data/downloads/aurral" = "/mnt/media/downloads/aurral";
+              "/data" = "/mnt/media";
             };
             devices = [
               {

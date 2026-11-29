@@ -27,9 +27,17 @@ Shane listens in Plexamp. Aurral writes an M3U for every playlist and flow
 to `_playlists` in the library, and with **Send playlists** on in
 **Settings > Listening > Plex** it hands each file to Plex by its path.
 Plex opens that path on its own disk and matches the tracks by path too,
-and Aurral 3 has no path mapping for it. So the Plex guest also mounts
-the Aurral folder, and only that folder, at `/data/downloads/aurral`, and
-Plex's Aurral library reads it there, at the same paths Aurral writes.
+and Aurral 3 has no path mapping for it. So the Plex guest mounts the Media
+share a second time at `/data`, the way the music guest does, and Plex's
+Aurral library reads `/data/downloads/aurral`, at the same paths Aurral
+writes.
+
+The second mount is the whole share on purpose. A mount of the Aurral folder
+alone holds that folder's NFS handle for as long as the guest runs, and when
+the NAS gives the folder a new one, the mount answers `Stale file handle`
+until the guest restarts. Every track in Plexamp then fails to play, while
+Plex itself looks healthy. A path looked up from the share's root finds the
+folder again by itself.
 
 Aurral 2 synced playlists through Plex's API with its own path setting.
 The upgrade to 3 deleted those playlists from Plex and dropped the
