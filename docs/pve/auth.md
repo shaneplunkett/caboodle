@@ -82,6 +82,17 @@ app, search the arr host's `/var/lib` for its hostname to find what calls it.
   which shows up as a 500 after signing in. It runs with
   `insecure-oidc-allow-unverified-email`, which is safe because the group
   decides who gets in, not the email.
+- **oauth2-proxy can't start while Pocket ID is down.** It fetches Pocket ID's
+  discovery document once, at start, and exits if that fails. The request goes
+  through ingress's own nginx, so a 502 from there counts. On systemd's
+  defaults, five quick exits leave the unit failed for good, and a deploy that
+  restarted both in the same second left every gated route answering 500 until
+  someone restarted it by hand. So the unit has no start limit, and it retries
+  a few seconds apart until Pocket ID answers. A deploy stays green through
+  all of this, because the unit counts as started before it exits, and no
+  alert watches the gate. When every gated route answers 500,
+  `systemctl status oauth2-proxy` on ingress shows a retrying unit as
+  `activating (auto-restart)`, and `journalctl -u oauth2-proxy` has the reason.
 - **The apps' own ports are still open on the LAN**, so the gate only covers
   the `shaneplunkett.com` names.
 - **Behind the gate, the apps skip their own logins,** because ingress counts
