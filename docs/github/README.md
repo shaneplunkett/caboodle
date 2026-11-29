@@ -56,8 +56,8 @@ Sunday noon, Melbourne time: wide enough that a Saturday run that late still
 lands inside it, while Friday's lands on Saturday morning and Sunday's can't
 start before Sunday night. Only Saturday's run opens pull requests, in
 practice early on Sunday morning; the other days refresh one that's still
-open. A Saturday run that starts after noon opens nothing and still goes
-green, so the only sign is a week without the two pull requests.
+open. A Saturday run that starts after noon opens nothing, and the workflow
+stays green even though that week's two pull requests never appear.
 Run workflow on its Actions page runs it now, and ticking `now` there opens
 the pull requests whatever the time, which is how to prove the whole chain
 by hand. The repo's rules are in `renovate.json`; the global ones are the
