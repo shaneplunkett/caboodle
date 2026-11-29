@@ -11,6 +11,14 @@ Home Assistant runs from the official image, not the nixpkgs module. The
 nixpkgs build has no pip, so every new integration would need a PR first,
 and HACS can't work at all. Most of its config lives in the UI anyway.
 
+- **The disk has to hold every image twice.** A deploy pulls the new Home
+  Assistant and Music Assistant images while the old ones and the old system
+  generation are still there, and `clean-after-deploy` only prunes once the
+  containers are up. Too small, and a week where both images move fails the
+  deploy with podman's "no space left on device", then passes on the next
+  one, after the prune. Size it for that peak, not for what `df` shows at
+  rest.
+
 ## First setup
 
 Home Assistant blocks a reverse proxy until it's told to trust one, so the
