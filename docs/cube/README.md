@@ -37,8 +37,7 @@ Boot holds `network-online` until `br0` has its IPv4 address
 answers. Without it the wait counts the uplink port as the online link and
 finishes as soon as `br0` is configured, which the router's IPv6 advert does
 about two seconds before the lease lands. Both mounts then fail with
-`Network is unreachable`, and plex doesn't start at all, because one of its
-disks is a folder inside the share.
+`Network is unreachable`, and the guests start on empty folders.
 
 Immich's library stays on photos' own disk, on purpose: restic backs up
 guest disks and never the NAS, so a library on the NAS would have no offsite
