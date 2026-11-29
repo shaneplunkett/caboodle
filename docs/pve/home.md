@@ -95,6 +95,14 @@ come back on by themselves, and the plugs in its `plugs` variable.
   `sensor.system_monitor_uptime`. Inside podman, `/proc/uptime` is PVE's,
   which is exactly what a power cut resets. System Monitor
   ships that sensor disabled, so it has to be turned on.
+- **A planned reboot of PVE counts as a power cut.** Every light that's on,
+  bar the ones in `keep`, goes off, and so do both plugs, the 3D printer's
+  included. Check nothing is printing first.
+- **The test for which entity came back belongs in the automation's
+  conditions, not in an action.** It triggers on every state change, and a
+  run changes the automation's own state. With only the 20 minute test in
+  the conditions, each run set off the next, and Home Assistant ate memory
+  until the window closed.
 
 ## Scenes
 
