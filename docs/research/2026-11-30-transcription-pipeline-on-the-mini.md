@@ -1,0 +1,610 @@
+# Transcription pipeline on the mini, re-checked
+
+- **Question:** There was a backlog ticket about a transcription pipeline we can call on the mini for meetings, videos, podcasts, whatever. Do the solutions still stand up as the best choice for that pipeline?
+- **Researched:** 2026-11-30, normal (six researchers on web search and `gh`; the Tavily deep run couldn't start because rbw was locked)
+- **Ticket:** SHA-282, "Run a speech-to-text server on the Mac mini"
+- **Earlier research:** `docs/research/transcription-server.md` at commit `3db30e8a`, from October 2026
+
+mlx-audio moved from `Blaizzy/mlx-audio` to `Neywa-Labs/mlx-audio` in November 2026. The old URLs redirect.
+
+## Sub-questions
+
+1. Models, is Parakeet TDT 0.6b still the one: answered
+2. Engines and servers, is mlx-audio still the one and are October's gotchas fixed: answered
+3. Speaker labels natively on Apple Silicon: answered, nothing measured
+4. Web UI, is Speakr still the one: answered
+5. Fetching audio from YouTube and podcasts: answered, not run live
+6. Dictation clients: answered
+
+## Claims
+
+### 1. Models
+
+- Open ASR leaderboard, English: parakeet-tdt-0.6b-v2 averages 6.93% WER, RTFx 6148 on an NVIDIA GPU, about rank 36 of 70
+  - **Source:** https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed as served; the snapshot inside the Space is undated
+- parakeet-tdt-0.6b-v3 averages 7.04% WER, RTFx 6322, about rank 41
+  - **Source:** https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed as served
+- October's 6.05% (v2) and 6.34% (v3)
+  - **Source:** https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  - **Date:** 2026-11-26
+  - **Verdict:** superseded: the average now covers more test sets, and the new formula wasn't found
+- Whisper large-v3-turbo averages 8.75% WER, RTFx 809
+  - **Source:** https://huggingface.co/spaces/hf-audio/open_asr_leaderboard
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed as served
+- NVIDIA Nemotron 3.5 Transcribe (30B-A4B, 40 languages) averages 6.12% WER, RTFx 473
+  - **Source:** https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B
+  - **Date:** 2026-10-28
+  - **Verdict:** confirmed as served
+- Nemotron's model card reports 4.71% English mean WER, and Qwen3-ASR-1.7B at 4.94%
+  - **Source:** https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B
+  - **Date:** 2026-10-12
+  - **Verdict:** contradicted by the leaderboard's 6.12%; the two averages weren't reconciled
+- Nemotron 3.5 Transcribe runs through mlx-audio, needing about 19-24 GB at 4-bit and about 68 GB at BF16
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio (`mlx_audio/stt/models/nemotron_transcribe/README.md`)
+  - **Date:** 2026-11
+  - **Verdict:** confirmed for support; the model collection page returned 401
+- Qwen3-ASR-1.7B averages 6.15% WER, RTFx 836, with `mlx-community` 8-bit and bf16 ports, Apache-2.0
+  - **Source:** https://huggingface.co/mlx-community/Qwen3-ASR-1.7B-8bit
+  - **Date:** 2026-01-29
+  - **Verdict:** confirmed
+- SOV-Transcribe-1 (Salesforce) averages 5.96% WER, RTFx 601, with an MLX 4-bit port, Apache-2.0
+  - **Source:** https://huggingface.co/nativ-community/SOV-Transcribe-1-4bit
+  - **Date:** 2026-11-12
+  - **Verdict:** confirmed as served
+- IBM Granite Speech 5.0 2B averages 6.68% WER, RTFx 548, Apache-2.0
+  - **Source:** https://huggingface.co/ibm-granite/granite-speech-5.0-2b
+  - **Date:** 2026-11-25
+  - **Verdict:** confirmed for the number; its MLX port is unconfirmed
+- Phonon-2.5-English, a Parakeet TDT derivative, averages 7.05% WER and has an `mlx-community` port
+  - **Source:** https://huggingface.co/FermionResearch/Phonon-2.5-English
+  - **Date:** 2026-10-28
+  - **Verdict:** confirmed
+- Canary-Qwen-2.5B averages 6.92% WER, RTFx 882
+  - **Source:** https://huggingface.co/nvidia/canary-qwen-2.5b
+  - **Date:** 2026-04-21
+  - **Verdict:** confirmed as served; MLX port unconfirmed
+- Canary-1B-v2 averages 8.43% WER, RTFx 1854
+  - **Source:** https://huggingface.co/nvidia/canary-1b-v2
+  - **Date:** 2026-08-31
+  - **Verdict:** confirmed as served; MLX port unconfirmed
+- Voxtral Mini 4B Realtime averages 9.72% WER, with `mlx-community` ports
+  - **Source:** https://huggingface.co/mlx-community/Voxtral-Mini-4B-Realtime-2602-fp16
+  - **Date:** 2026-02-09
+  - **Verdict:** confirmed
+- VibeVoice-ASR averages 9.54% WER, with an `mlx-community` bf16 port, MIT
+  - **Source:** https://huggingface.co/mlx-community/VibeVoice-ASR-bf16
+  - **Date:** 2026-01-23
+  - **Verdict:** confirmed
+- There is no Parakeet TDT 0.6b v4
+  - **Source:** https://huggingface.co/api/models/nvidia/parakeet-tdt-0.6b-v4
+  - **Date:** 2026-11-30
+  - **Verdict:** unconfirmed: an absence, not a source
+- nemotron-3.5-asr-streaming-0.6b averages 11.09% WER and has an `mlx-community` port
+  - **Source:** https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
+  - **Date:** 2026-06-05
+  - **Verdict:** confirmed as served
+- Cohere Transcribe averages 6.72% WER, RTFx 924
+  - **Source:** https://huggingface.co/CohereLabs/cohere-transcribe-03-2026
+  - **Date:** 2026-10-07
+  - **Verdict:** unconfirmed for a Mac: no MLX port found
+- Blogs put Nemotron at 5.33% and Qwen3-ASR at 5.40%
+  - **Source:** https://apidog.com/blog/best-open-source-speech-to-text-models/
+  - **Date:** 2026-10-29
+  - **Verdict:** contradicted by the leaderboard table; not used
+- Parakeet v2 and v3 are listed mlx-audio models, with `mlx-community` ports, CC-BY-4.0
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio
+  - **Date:** 2025-08-16
+  - **Verdict:** confirmed
+
+### 2. Engines and servers
+
+- mlx-audio's latest release is v0.6.8
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/releases/tag/v0.6.8
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- mlx-audio moved to the Neywa-Labs org in v0.6.5
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/releases/tag/v0.6.5
+  - **Date:** 2026-11-09
+  - **Verdict:** confirmed
+- The transcription endpoint still defaults `response_format` to `ndjson`
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/mlx_audio/server.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed, unchanged since October; PR #1241 is open
+- `model` is still a required field
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/mlx_audio/server.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed, unchanged
+- The server still has no SRT or VTT output, though the library and CLI do
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/mlx_audio/server.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed, unchanged; PR #1241 would add them
+- Parakeet's `verbose_json` still collapses to `{"text": ...}`, with no segments or words
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/mlx_audio/stt/models/nemo/alignment.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed by reading the code, not run; PRs #1240 and #1241 are open, both filed 2026-11-23
+- One worker thread serialises all GPU work, with no batching
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/mlx_audio/server_inference.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed, unchanged
+- The server has no API key or auth handling
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/mlx_audio/server.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed, unchanged
+- Long transcriptions are no longer capped at 1024 tokens
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/releases/tag/v0.5.9
+  - **Date:** 2026-10-13
+  - **Verdict:** confirmed
+- Parakeet got dense checkpoints, a blank-frame speedup and a buffer cache release after each request
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/releases
+  - **Date:** 2026-11-19
+  - **Verdict:** confirmed from release notes, not run
+- Parakeet v3 emits lowercase text with no punctuation (issue #1060, v3 only)
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/issues/1060
+  - **Date:** 2026-10-23
+  - **Verdict:** confirmed open
+- With `stream=true`, structured responses can come back blank (issue #1215)
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/issues/1215
+  - **Date:** 2026-11-18
+  - **Verdict:** confirmed open; streaming path only
+- v0.6.8 needs `mlx>=0.32.4`, and v0.6.0 to v0.6.8 don't change the endpoint's defaults
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/v0.6.8/pyproject.toml
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- whisper.cpp's `parakeet-server` PR #3904 is still a draft with conflicts
+  - **Source:** https://github.com/ggml-org/whisper.cpp/pull/3904
+  - **Date:** 2026-10-29
+  - **Verdict:** confirmed open
+- whisper.cpp ships a Parakeet CLI in v1.9.5 and v1.9.6, with no server
+  - **Source:** https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.6
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- Argmax's local OpenAI-compatible server runs Whisper only and is a source build
+  - **Source:** https://github.com/argmaxinc/argmax-oss-swift
+  - **Date:** 2026-10-27
+  - **Verdict:** confirmed; whether the Homebrew formula includes it wasn't checked
+- FluidAudio has no HTTP server; it runs Parakeet v3 through CoreML
+  - **Source:** https://github.com/FluidInference/FluidAudio
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- `dokterbob/macos-speech-server` is an OpenAI-compatible server on FluidAudio: Parakeet v3, word timestamps in `verbose_json`, optional `model`, no SRT or VTT, no auth, Homebrew install, 51 stars
+  - **Source:** https://github.com/dokterbob/macos-speech-server
+  - **Date:** 2026-11-18
+  - **Verdict:** confirmed from its README, not run; its queuing is unknown
+- `senstella/parakeet-mlx` is a CLI with SRT, VTT and JSON output, and no server
+  - **Source:** https://github.com/senstella/parakeet-mlx
+  - **Date:** 2026-11-28
+  - **Verdict:** confirmed
+- `parakeet-api` is an OpenAI-compatible Parakeet server on MLX
+  - **Source:** https://pypi.org/project/parakeet-api/
+  - **Date:** 2026-05-10
+  - **Verdict:** unconfirmed beyond the PyPI summary
+- `open-asr-server` is an OpenAI-compatible server with a Parakeet MLX backend
+  - **Source:** https://pypi.org/project/open-asr-server/
+  - **Date:** 2026-03-10
+  - **Verdict:** unconfirmed beyond the PyPI summary
+- `paratran` wraps parakeet-mlx in REST, a CLI and MCP
+  - **Source:** https://pypi.org/project/paratran/
+  - **Date:** 2026-07-15
+  - **Verdict:** confirmed per the PyPI summary
+- `mlx-openai-server` does Whisper only
+  - **Source:** https://github.com/cubist38/mlx-openai-server
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- `saragossa` does Whisper large-v3-turbo only
+  - **Source:** https://github.com/azerozero/saragossa
+  - **Date:** 2026-11-30
+  - **Verdict:** confirmed
+- speaches still uses faster-whisper, with no Metal or MLX
+  - **Source:** https://github.com/speaches-ai/speaches
+  - **Date:** 2026-11-30
+  - **Verdict:** confirmed
+- vox-box has no Parakeet or Apple GPU backend
+  - **Source:** https://github.com/gpustack/vox-box
+  - **Date:** 2026-07-17
+  - **Verdict:** confirmed
+- sherpa-onnx runs Parakeet v3 offline
+  - **Source:** https://github.com/k2-fsa/sherpa-onnx
+  - **Date:** 2026-11-29
+  - **Verdict:** unconfirmed for an OpenAI-compatible server
+- lightning-whisper-mlx
+  - **Source:** https://github.com/mustafaaljadery/lightning-whisper-mlx
+  - **Date:** 2024-05-08
+  - **Verdict:** superseded: abandoned
+- nixpkgs has no `mlx-audio`; PR #567171 ("init at 0.5.6") is stale
+  - **Source:** https://github.com/NixOS/nixpkgs/pull/567171
+  - **Date:** 2026-09-28
+  - **Verdict:** confirmed not merged
+- nixpkgs `python3Packages.mlx` is 0.32.4 and builds with Metal off
+  - **Source:** https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/python-modules/mlx/default.nix
+  - **Date:** 2026-10-25
+  - **Verdict:** confirmed
+- `mlx-bin` and `mlx-metal` are still in nixpkgs and are the Metal path
+  - **Source:** https://github.com/NixOS/nixpkgs/blob/master/pkgs/top-level/python-packages.nix
+  - **Date:** 2026-11-30
+  - **Verdict:** confirmed
+- nixpkgs `mlx-lm` 0.32.2 satisfies mlx-audio
+  - **Source:** https://github.com/NixOS/nixpkgs/blob/master/pkgs/development/python-modules/mlx-lm/default.nix
+  - **Date:** 2026-11-30
+  - **Verdict:** confirmed
+
+### 3. Speaker labels
+
+- mlx-audio's `/v1/audio/transcriptions` has no `diarize` or `speakers` field and no speaker handling
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/main/mlx_audio/server.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed; this answers October's open question with a no
+- `verbose_json` passes a model's `segments` through as they are, so speakers only appear if the model emits them
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/main/mlx_audio/server.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed by reading the code, not run
+- VibeVoice-ASR emits speaker, timestamps and text for up to 60 minutes
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/main/README.md
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed from docs and code; not run end to end
+- MOSS-Transcribe-Diarize, Nemotron 3.5 Transcribe and Granite Speech plus are listed with speaker attribution
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/blob/main/README.md
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed as listed, not tested
+- mlx-audio's diarisation models (Sortformer v1 and v2.1, Nemotron 3 Diarization) have no server route
+  - **Source:** https://github.com/Neywa-Labs/mlx-audio/tree/main/mlx_audio/vad/models
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- pyannote.audio's latest release is v4.1.1
+  - **Source:** https://github.com/pyannote/pyannote-audio/releases
+  - **Date:** 2026-11-19
+  - **Verdict:** confirmed
+- pyannote community-1 is CC-BY-4.0, gated on Hugging Face, and replaces 3.1
+  - **Source:** https://huggingface.co/pyannote/speaker-diarization-community-1
+  - **Date:** 2025-09-29
+  - **Verdict:** confirmed
+- pyannote runs with MPS on Apple Silicon
+  - **Source:** https://github.com/pyannote/pyannote-audio
+  - **Date:** 2026-11-19
+  - **Verdict:** unconfirmed: the README doesn't say, and no measured speed was found
+- Sortformer is limited to four speakers and misses quiet speech
+  - **Source:** https://github.com/FluidInference/FluidAudio/blob/main/Documentation/Diarization/Sortformer.md
+  - **Date:** undated
+  - **Verdict:** confirmed in FluidAudio's docs, not NVIDIA's
+- FluidAudio's latest release is v0.18.5, and its diarisation runs on the Neural Engine
+  - **Source:** https://github.com/FluidInference/FluidAudio
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- FluidAudio's offline VBx pipeline scores 12.0% DER at 60x real time on its AMI subset, and 10.62% at 70x on 16 AMI SDM meetings
+  - **Source:** https://github.com/FluidInference/FluidAudio/blob/main/Documentation/Diarization/BenchmarkAMISubset.md
+  - **Date:** undated
+  - **Verdict:** confirmed, self-reported, and not comparable with pyannote's published numbers
+- FluidAudio is a Swift SDK with no HTTP server of its own
+  - **Source:** https://github.com/FluidInference/FluidAudio/blob/main/README.md
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- Speakr's `openasr` connector sends `response_format=verbose_json`, `diarize=true` and an optional `speakers=N`
+  - **Source:** https://github.com/murtaza-nasir/speakr/blob/main/src/services/transcription/connectors/openasr.py
+  - **Date:** undated
+  - **Verdict:** confirmed by reading the code
+- Speakr reads `segments[].speaker`, `start`, `end` and `text`
+  - **Source:** https://github.com/murtaza-nasir/speakr/blob/main/src/services/transcription/connectors/openasr.py
+  - **Date:** undated
+  - **Verdict:** confirmed
+- Speakr pointed at mlx-audio today gets no speaker labels
+  - **Source:** both files above
+  - **Date:** 2026-11-30
+  - **Verdict:** confirmed by inference from the code, not a live call
+- Argmax SpeakerKit is a pyannote-based CoreML diarisation kit
+  - **Source:** https://huggingface.co/argmaxinc/speakerkit-pro
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+- `whispermlx` is an MLX fork of WhisperX that keeps pyannote diarisation
+  - **Source:** https://pypi.org/project/whispermlx/
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+
+### 4. Web UI
+
+- Speakr's latest release is v0.11.7
+  - **Source:** https://github.com/murtaza-nasir/speakr/releases/tag/v0.11.7
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- The `openasr` connector still posts `verbose_json` to `{base}/v1/audio/transcriptions` and parses segments with speakers
+  - **Source:** https://github.com/murtaza-nasir/speakr/blob/master/src/services/transcription/connectors/openasr.py
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- The connector is chosen with `TRANSCRIPTION_CONNECTOR`
+  - **Source:** https://github.com/murtaza-nasir/speakr/blob/master/src/services/transcription/registry.py
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- The `openai_whisper` connector takes a base URL but keeps only text
+  - **Source:** https://github.com/murtaza-nasir/speakr/blob/master/src/services/transcription/connectors/openai_whisper.py
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- Speakr has OIDC sign-in and names Pocket ID
+  - **Source:** https://github.com/murtaza-nasir/speakr
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- v0.11.7 fixes an SSO account-linking flaw (GHSA-w7wf-8p3w-rmj7)
+  - **Source:** https://github.com/murtaza-nasir/speakr/releases/tag/v0.11.7
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- Speakr watches a folder, with optional per-user subfolders
+  - **Source:** https://github.com/murtaza-nasir/speakr/blob/master/docs/features.md
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- Speakr has no YouTube or URL import
+  - **Source:** https://github.com/murtaza-nasir/speakr
+  - **Date:** 2026-11-30
+  - **Verdict:** unconfirmed: absence in a code search
+- Speakr is AGPL-3.0
+  - **Source:** https://github.com/murtaza-nasir/speakr
+  - **Date:** 2026-11-26
+  - **Verdict:** confirmed
+- Scriberr's OpenAI adapter still hardcodes api.openai.com
+  - **Source:** https://github.com/rishikanthc/Scriberr/blob/main/internal/transcription/adapters/openai_adapter.go
+  - **Date:** 2026-09-20
+  - **Verdict:** confirmed
+- Scriberr's development is paused; its last release is v1.2.0 from 2025-12-17
+  - **Source:** https://github.com/rishikanthc/Scriberr
+  - **Date:** 2026-09-20
+  - **Verdict:** confirmed
+- Scriberr has no OIDC
+  - **Source:** https://github.com/rishikanthc/Scriberr
+  - **Date:** 2026-09-20
+  - **Verdict:** unconfirmed: absence in a code search
+- OpenTranscribe can't use an external speech-to-text endpoint
+  - **Source:** https://github.com/davidamacey/OpenTranscribe/blob/master/backend/app/services/asr/openai_provider.py
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- OpenTranscribe has OIDC, URL import and watch folders, with bundled WhisperX; latest release v0.6.1
+  - **Source:** https://github.com/davidamacey/OpenTranscribe
+  - **Date:** 2026-11-04
+  - **Verdict:** confirmed
+- Open WebUI can call an external speech-to-text endpoint but keeps only text
+  - **Source:** https://docs.openwebui.com/features/chat-conversations/audio/speech-to-text/self-hosted-stt
+  - **Date:** undated
+  - **Verdict:** confirmed
+- TranscriptionSuite bundles its own engines
+  - **Source:** https://github.com/homelab-00/TranscriptionSuite
+  - **Date:** 2026-09-24
+  - **Verdict:** confirmed
+- WhisperLiveKit is an engine with an OpenAI-compatible API and Sortformer diarisation, not an archive UI
+  - **Source:** https://github.com/QuentinFuxa/whisperlivekit
+  - **Date:** 2026-11-22
+  - **Verdict:** confirmed
+- Other OpenAI-compatible Whisper servers found are engines only
+  - **Source:** https://hub.docker.com/r/hwdsl2/whisper-server
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+- wytui is a yt-dlp download UI with OIDC and no transcription
+  - **Source:** https://github.com/ryzenpay/wytui
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+
+### 5. Fetching audio
+
+- yt-dlp's latest release is 2026.11.23
+  - **Source:** https://github.com/yt-dlp/yt-dlp/releases/tag/2026.11.23
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- The default YouTube clients are now `tv_samsung` and `visionos`, or `visionos` alone with no JS runtime; `web` is out of the defaults
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/youtube/_video.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- Neither default client needs a PO token for downloads
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/youtube/_base.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed by reading the code, not against live YouTube
+- The wiki's client table: `web`, `mweb`, `android`, `ios` need tokens, `tv` and `android_vr` don't
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+  - **Date:** 2026-09-27
+  - **Verdict:** confirmed, partly stale against the November defaults
+- A missing PO token is the only documented cause of a YouTube 403
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+  - **Date:** 2026-09-27
+  - **Verdict:** confirmed
+- The wiki recommends a PO token provider such as bgutil-ytdlp-pot-provider
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+  - **Date:** 2026-09-27
+  - **Verdict:** confirmed as a recommendation; the November defaults don't need it
+- A provider is only called when a token is required or recommended
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/youtube/_video.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- Deno is the default JS runtime, at 2.3.0 or newer
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/EJS
+  - **Date:** 2026-09-27
+  - **Verdict:** confirmed
+- Full YouTube support needs EJS challenge solving
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/EJS
+  - **Date:** 2026-09-27
+  - **Verdict:** confirmed
+- yt-dlp 2026.11.23 pins yt-dlp-ejs 0.8.0, which nixpkgs also packages
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/pyproject.toml
+  - **Date:** 2026-03-17
+  - **Verdict:** confirmed
+- nixpkgs yt-dlp is 2026.11.23, with Deno and yt-dlp-ejs bundled
+  - **Source:** https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/yt/yt-dlp/package.nix
+  - **Date:** 2026-11-24
+  - **Verdict:** confirmed
+- `-x` with no `-f` selects `bestaudio/best`, the same family as `-f ba`
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/__init__.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed; October's 403 on `-x --audio-format wav` has no documented cause
+- Some sessions are forced onto SABR-only streaming (issue #17666)
+  - **Source:** https://github.com/yt-dlp/yt-dlp/issues/17666
+  - **Date:** 2026-09-10
+  - **Verdict:** confirmed open
+- SABR forcing is logged for `web` and `web_safari`, and as an experiment elsewhere
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/youtube/_video.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- Cookies are only needed for private, age-restricted and members-only videos; guests get about 300 videos an hour
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/Extractors
+  - **Date:** 2026-09-27
+  - **Verdict:** confirmed
+- yt-dlp has no Spotify extractor
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/_extractors.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- yt-dlp handles Apple Podcasts episode URLs
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/applepodcasts.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- yt-dlp's generic extractor handles RSS feeds with enclosures
+  - **Source:** https://github.com/yt-dlp/yt-dlp/blob/2026.11.23/yt_dlp/extractor/generic.py
+  - **Date:** 2026-11-23
+  - **Verdict:** confirmed
+- Spotify podcast audio can't be downloaded without third-party tools
+  - **Source:** https://forum.videohelp.com/showthread.php?p=2729809
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+- Nothing has replaced yt-dlp for this job
+  - **Source:** https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide
+  - **Date:** 2026-09-27
+  - **Verdict:** unconfirmed: search only
+- yt-dlp needs Python 3.11 or newer since 2026.10.26
+  - **Source:** https://github.com/yt-dlp/yt-dlp/releases/tag/2026.10.26
+  - **Date:** 2026-10-26
+  - **Verdict:** confirmed
+
+### 6. Dictation clients
+
+- VoiceInk's latest release is v2.27, and it's maintained
+  - **Source:** https://github.com/Beingpax/VoiceInk
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- VoiceInk is GPL v3
+  - **Source:** https://github.com/Beingpax/VoiceInk/blob/main/LICENSE
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- VoiceInk takes any OpenAI-format transcription endpoint
+  - **Source:** https://github.com/Beingpax/VoiceInk/blob/main/VoiceInk/Features/ModelLibrary/Views/CustomProviderManagementView.swift
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- VoiceInk's connection test wants HTTPS for anything but localhost
+  - **Source:** https://github.com/Beingpax/VoiceInk/blob/main/VoiceInk/Infrastructure/Providers/Transcription/Cloud/CustomModelConnectionTester.swift
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- VoiceInk still runs Parakeet locally through FluidAudio
+  - **Source:** https://github.com/Beingpax/VoiceInk
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- OpenWhispr's desktop app has a transcription base URL setting
+  - **Source:** https://github.com/OpenWhispr/openwhispr
+  - **Date:** 2026-11-27
+  - **Verdict:** confirmed
+- OpenWhispr's latest release is v1.12.2, MIT
+  - **Source:** https://github.com/OpenWhispr/openwhispr/releases
+  - **Date:** 2026-11-25
+  - **Verdict:** confirmed
+- OpenWhispr can't auto-paste on Wayland
+  - **Source:** https://github.com/OpenWhispr/openwhispr/issues/3487
+  - **Date:** 2026-11-29
+  - **Verdict:** superseded: Hyprland paste fixes merged in October (#2643); KDE and GNOME issues and #2327 are still open
+- OpenWhispr's iOS app is on the App Store, v1.3
+  - **Source:** https://apps.apple.com/app/id6763804420
+  - **Date:** 2026-11-27
+  - **Verdict:** confirmed
+- OpenWhispr on iOS supports a custom OpenAI-compatible server; public hosts need HTTPS
+  - **Source:** https://github.com/OpenWhispr/openwhispr/blob/main/openwhispr-mobile/README.md
+  - **Date:** 2026-11-27
+  - **Verdict:** confirmed
+- iOS may still demand HTTPS for LAN or Tailscale hosts
+  - **Source:** https://github.com/OpenWhispr/openwhispr/blob/main/openwhispr-mobile/README.md
+  - **Date:** 2026-11-27
+  - **Verdict:** unconfirmed: not tested
+- On iOS, custom-server dictation hands off from the keyboard to the app and pastes on return
+  - **Source:** https://github.com/OpenWhispr/openwhispr/blob/main/openwhispr-mobile/plugins/keyboard-extension/README.md
+  - **Date:** 2026-11-27
+  - **Verdict:** confirmed
+- voxtype's latest release is v1.3.2, MIT
+  - **Source:** https://github.com/peteonrails/voxtype/releases
+  - **Date:** 2026-11-28
+  - **Verdict:** confirmed
+- voxtype's remote backend takes a base URL and an API key, and allows HTTP with a warning
+  - **Source:** https://github.com/peteonrails/voxtype/blob/main/docs/CONFIGURATION.md
+  - **Date:** 2026-11-28
+  - **Verdict:** confirmed
+- nixpkgs has voxtype at 1.1.1
+  - **Source:** https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/vo/voxtype/package.nix
+  - **Date:** 2026-11-30
+  - **Verdict:** superseded: upstream is 1.3.2
+- hyprwhspr's latest release is v1.58.1, MIT
+  - **Source:** https://github.com/goodroot/hyprwhspr/releases
+  - **Date:** 2026-11-28
+  - **Verdict:** confirmed
+- hyprwhspr's `rest-api` backend takes any endpoint URL, with fallbacks
+  - **Source:** https://github.com/goodroot/hyprwhspr/blob/main/docs/backends/REST_API.md
+  - **Date:** 2026-11-28
+  - **Verdict:** confirmed
+- hyprwhspr can stream to an OpenAI-Realtime-compatible WebSocket
+  - **Source:** https://github.com/goodroot/hyprwhspr/blob/main/docs/backends/REALTIME_WEBSOCKET.md
+  - **Date:** 2026-11-28
+  - **Verdict:** confirmed
+- hyprwhspr isn't in nixpkgs and ships its own flake
+  - **Source:** https://github.com/goodroot/hyprwhspr/blob/main/docs/integrations/NIX.md
+  - **Date:** 2026-11-30
+  - **Verdict:** unconfirmed: a path 404 and a search page
+- Handy PR #1435 was closed unmerged; the maintainer won't add custom endpoints
+  - **Source:** https://github.com/cjpais/Handy/pull/1435
+  - **Date:** 2026-05-27
+  - **Verdict:** confirmed
+- Handy PR #2508, another OpenAI-compatible endpoint, was closed unmerged
+  - **Source:** https://github.com/cjpais/Handy/pull/2508
+  - **Date:** 2026-11-14
+  - **Verdict:** confirmed
+- Handy's latest release is v0.10.2
+  - **Source:** https://github.com/cjpais/Handy/releases
+  - **Date:** 2026-11-24
+  - **Verdict:** confirmed
+- Diction is on the App Store, v16.1
+  - **Source:** https://apps.apple.com/app/id6759807364
+  - **Date:** 2026-11-27
+  - **Verdict:** confirmed
+- Diction's iPhone app talks to its own gateway, not any OpenAI URL
+  - **Source:** https://github.com/DictionLabs/Diction
+  - **Date:** 2026-11-27
+  - **Verdict:** unconfirmed for arbitrary servers
+- Diction's gateway exposes the OpenAI transcription API and can be self-hosted
+  - **Source:** https://github.com/DictionLabs/Diction/blob/main/docs/remote-access.md
+  - **Date:** 2026-11-27
+  - **Verdict:** confirmed
+- Whisperio takes a custom base URL, is PolyForm Noncommercial, pastes on X11 only, and its iPhone app is TestFlight only
+  - **Source:** https://github.com/draenger/whisperio
+  - **Date:** 2026-11-29
+  - **Verdict:** confirmed
+- TypeWhisper is a GPL macOS app with an OpenAI-compatible provider and a paid iPhone app
+  - **Source:** https://github.com/TypeWhisper/typewhisper-mac
+  - **Date:** 2026-11-30
+  - **Verdict:** confirmed
+- VoiceTypr's custom endpoint is for text cleanup, not speech-to-text
+  - **Source:** https://github.com/ideaplexa/voicetypr
+  - **Date:** 2026-11-12
+  - **Verdict:** confirmed
+- Superwhisper on iOS takes no custom speech-to-text server
+  - **Source:** https://superwhisper.com/docs/llms.txt
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+- Wispr Flow takes no custom speech-to-text endpoint
+  - **Source:** https://api-docs.wisprflow.ai/websocket_api
+  - **Date:** undated
+  - **Verdict:** unconfirmed
+- LocalWhisper on iOS connects to a Whisper server
+  - **Source:** https://apps.apple.com/app/id6761157714
+  - **Date:** 2026-11-05
+  - **Verdict:** unconfirmed
+
+## Gaps
+
+- Nothing was run. Every mlx-audio finding comes from reading the source at v0.6.8, and the October timings weren't re-measured.
+- No Mac speed figures for any model newer than Parakeet. The leaderboard's speeds are on NVIDIA GPUs.
+- No test set covers Australian English.
+- Whether pyannote uses MPS on Apple Silicon, and how fast, wasn't found.
+- No diarisation option was measured on the mini, and none has a ready HTTP server that returns Speakr's shape.
+- How `macos-speech-server`, `parakeet-api` and `open-asr-server` queue requests wasn't checked.
+- No live YouTube download was run, so the PO token finding rests on the code.
+- OpenWhispr's iOS app wasn't tested against a LAN or Tailscale host.
+- The Apple Shortcut fallback for the iPhone wasn't checked against any source.
+- The Tavily deep run didn't happen, so there's no second pass over these findings.
