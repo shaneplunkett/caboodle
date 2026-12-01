@@ -12,6 +12,7 @@
     ./cosmic.nix
     ./packages.nix
     ./linear.nix
+    ./paper.nix
     ../vesktop.nix
     ./waydroid.nix
     ./hyprland.nix
