@@ -33,6 +33,7 @@ in
     typography = import ../home/typography.nix;
   };
   opendeck = pkgs.callPackage ./opendeck { };
+  paper-desktop = pkgs.callPackage ./paper-desktop { };
   bambu-studio-bin = pkgs.callPackage ./bambu-studio-bin { };
   waydroid-houdini = pkgs.callPackage ./waydroid-houdini { };
 }
