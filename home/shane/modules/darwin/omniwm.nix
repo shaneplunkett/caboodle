@@ -19,13 +19,19 @@ let
   };
 
   ultrawideName = "DELL S3425DW";
-  ultrawideUUID = "6810159C-B292-4224-B820-BD4832A79164";
+  ultrawideUUIDs = [
+    "6810159C-B292-4224-B820-BD4832A79164"
+    "15858BF1-8221-4CFA-BFDD-3BCD58B8F52D"
+  ];
 
-  ultrawideFrame = omniwmLib.monitor.gap ultrawideName {
-    monitorDisplayUUID = ultrawideUUID;
-    outerGapLeft = 520.0;
-    outerGapRight = 520.0;
-  };
+  ultrawideFrames = map (
+    uuid:
+    omniwmLib.monitor.gap ultrawideName {
+      monitorDisplayUUID = uuid;
+      outerGapLeft = 520.0;
+      outerGapRight = 520.0;
+    }
+  ) ultrawideUUIDs;
 
   workspaces = import ../../../workspaces.nix;
 
@@ -135,7 +141,7 @@ in
 
       monitorBarOverrides = [ noBarOnBuiltInDisplay ];
 
-      monitorGapOverrides = [ ultrawideFrame ];
+      monitorGapOverrides = ultrawideFrames;
 
       statusBar.showWorkspaceName = true;
 
