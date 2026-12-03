@@ -15,9 +15,10 @@
 #
 # Slack's Linux build ships with the EnableEmbeddedAsarIntegrityValidation fuse
 # disabled, so the asar can be repacked freely. Its macOS build has the fuse on,
-# so there the repack also updates the fingerprint in Info.plist and re-signs
-# the main executable ad hoc. Only that executable changes signature: the
-# helpers and frameworks keep Slack's, along with their entitlements.
+# so there the repack also updates the fingerprint in Info.plist and the digest
+# of it that Electron 45 bakes into Electron Framework. Patching the framework
+# breaks Slack's signature on it, and its helpers run with library validation,
+# so the whole bundle is re-signed ad hoc.
 let
   inherit (stdenvNoCC.hostPlatform) isDarwin;
   app = "$out/Applications/Slack.app";
@@ -69,7 +70,7 @@ slack.overrideAttrs (
       + lib.optionalString isDarwin ''
 
         ${fingerprint "update"}
-        codesign --force --sign - "${app}/Contents/MacOS/Slack"
+        codesign --force --deep --sign - "${app}"
       '';
   }
 )
