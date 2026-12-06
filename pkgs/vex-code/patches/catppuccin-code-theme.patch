@@ -1,37 +1,11 @@
-diff --git a/apps/web/src/components/DiffWorkerPoolProvider.tsx b/apps/web/src/components/DiffWorkerPoolProvider.tsx
-index a40d8e20c7..8720f48c06 100644
---- a/apps/web/src/components/DiffWorkerPoolProvider.tsx
-+++ b/apps/web/src/components/DiffWorkerPoolProvider.tsx
-@@ -9,7 +9,7 @@ import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
- 
- export class DiffWorkerError extends Schema.TaggedError<DiffWorkerError>()("DiffWorkerError", {
-   operation: Schema.Literals(["create-worker", "get-render-options", "set-render-options"]),
--  themeName: Schema.Literals(["pierre-dark", "t3-light"]),
-+  themeName: Schema.Literals(["catppuccin-latte", "catppuccin-mocha"]),
-   cause: Schema.Defect(),
- }) {
-   override get message(): string {
-diff --git a/apps/web/src/components/composerCodeBlockHighlight.test.ts b/apps/web/src/components/composerCodeBlockHighlight.test.ts
-index de3236be7a..78f675f554 100644
---- a/apps/web/src/components/composerCodeBlockHighlight.test.ts
-+++ b/apps/web/src/components/composerCodeBlockHighlight.test.ts
-@@ -12,7 +12,7 @@ import { composerCodeBlockHighlight, tokenizeBlock } from "./composerCodeBlockHi
- 
- vi.mock("~/lib/syntaxHighlighting", () => ({ getSyntaxHighlighterPromise: vi.fn() }));
- 
--const THEME = "pierre-dark" as DiffThemeName;
-+const THEME = "catppuccin-mocha" as DiffThemeName;
- 
- function fakeHighlighter(colorFor: (content: string) => string | undefined) {
-   return {
 diff --git a/apps/web/src/lib/diffRendering.ts b/apps/web/src/lib/diffRendering.ts
-index 518022758a..4838130a54 100644
+index 408d6a3477..f1238800d3 100644
 --- a/apps/web/src/lib/diffRendering.ts
 +++ b/apps/web/src/lib/diffRendering.ts
-@@ -4,12 +4,10 @@ import type { FileDiffMetadata } from "@pierre/diffs/types";
- import { msg } from "gt-react";
- 
- import { m, type MessageResolver } from "../i18n/messages";
+@@ -17,12 +17,10 @@ import {
+   notifyThemeSyntaxListeners,
+   subscribeToThemeSyntax,
+ } from "../themePalette";
 -import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
  
 -// Light mode uses a darker pierre-light so syntax stays readable on every code surface.
@@ -42,4 +16,4 @@ index 518022758a..4838130a54 100644
 +  dark: "catppuccin-mocha",
  } as const;
  
- export type DiffThemeName = (typeof DIFF_THEME_NAMES)[keyof typeof DIFF_THEME_NAMES];
+ export type DiffThemeName = string;

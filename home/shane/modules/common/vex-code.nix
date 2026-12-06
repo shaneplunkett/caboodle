@@ -108,6 +108,7 @@ in
     userSettings = {
       addProjectBaseDirectory = "~/Projects";
       enableProviderUpdateChecks = false;
+      githubStarPromptDismissed = true;
       continueThreadsAfterServerUpdate = true;
       sidebarAutoSettleOnMerge = false;
       autoResumeLimitedThreads = true;
@@ -149,6 +150,7 @@ in
           driver = "claudeAgent";
           displayName = "Work";
           enabled = true;
+          usageAccess = "allowed";
           config = {
             enabled = true;
             binaryPath = lib.getExe config.programs.claude-code.finalPackage;

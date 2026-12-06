@@ -19,6 +19,7 @@ in
         displayName = "Vex";
         accentColor = withHash.mauve;
         enabled = true;
+        usageAccess = "allowed";
         config = {
           enabled = true;
           binaryPath = codex;
@@ -31,6 +32,7 @@ in
         displayName = "Code Girly";
         accentColor = withHash.red;
         enabled = true;
+        usageAccess = "allowed";
         config = {
           enabled = true;
           binaryPath = codex;
@@ -42,6 +44,7 @@ in
         driver = "codex";
         displayName = "Codex Bare";
         enabled = true;
+        usageAccess = "allowed";
         config = {
           enabled = true;
           binaryPath = codex;
@@ -52,6 +55,7 @@ in
       claudeAgent = {
         driver = "claudeAgent";
         enabled = true;
+        usageAccess = "allowed";
         config = {
           enabled = true;
           binaryPath = lib.getExe config.programs.claude-code.finalPackage;
