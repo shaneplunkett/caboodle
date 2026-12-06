@@ -51,8 +51,18 @@ rbw unlock
   `OOMPolicy` is `continue`. `KillMode` is `mixed`, so a stop signals the
   server first and only kills what's left once the timeout runs out.
   `Restart` is `always`, so the server comes back after a clean exit too.
-- **`shane` has no sudo here.** The agents run as `shane`, and root is
-  `ssh root@code`.
+- **`shane` has no sudo here, but the key in `~/.ssh` is root on every
+  guest, this one included.** It was made on the guest and never leaves it.
+  `modules/guest.nix` trusts it as root, `hosts/mini.nix` trusts it as the
+  mini's deploy user, and it decrypts the `terraform-*` secrets, so a thread
+  here can run `scripts/deploy.sh` and `scripts/terraform.sh` the way a
+  thread on the desktop could. PVE and Cube don't trust it. Shane switches
+  those by hand with her own key.
+- **SSH from here goes over the LAN.** The guests run Tailscale with
+  `--accept-dns=false`, so the MagicDNS names the workstations' SSH aliases
+  point at don't resolve. `hosts/code.nix` points each alias at the host's
+  LAN address instead, which is also how colmena finds them from here. A
+  laptop has no LAN address and can't be reached.
 - **nh's clean runs weekly and leaves gcroots alone.** Every other guest
   cleans daily and again after each deploy, which here would drop every
   worktree's dev shell while an agent is using it. A deleted worktree's roots

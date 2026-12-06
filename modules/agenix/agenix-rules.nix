@@ -1,5 +1,6 @@
 let
   shane = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINfq31bP+xQwlO/joZeGU6LaLYZXV2ql7TLSv5ToVUtJ";
+  shaneOnCode = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILdTY8wgvOF7hBkxKBJa8SwjtfsL8BEDZA2xOFZaLsLj";
   inherit (import ./host-keys.nix)
     monitoring
     ingress
@@ -22,6 +23,7 @@ let
     cube
     mini
     cache
+    code
     runner
     ;
 in
@@ -111,6 +113,7 @@ in
     pve
     cube
     cache
+    code
     runner
   ];
   "backup-brain.age".publicKeys = [
@@ -220,26 +223,32 @@ in
   ];
   "terraform-cloud-token.age".publicKeys = [
     shane
+    shaneOnCode
     runner
   ];
   "terraform-hcloud-token.age".publicKeys = [
     shane
+    shaneOnCode
     runner
   ];
   "terraform-cloudflare-token.age".publicKeys = [
     shane
+    shaneOnCode
     runner
   ];
   "terraform-access-emails.age".publicKeys = [
     shane
+    shaneOnCode
     runner
   ];
   "terraform-unifi-token.age".publicKeys = [
     shane
+    shaneOnCode
     runner
   ];
   "terraform-incus-key.age".publicKeys = [
     shane
+    shaneOnCode
     runner
   ];
   "backup-r2-plex.age".publicKeys = [

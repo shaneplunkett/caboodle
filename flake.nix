@@ -568,8 +568,6 @@
             memory = 32768;
             disk = 200;
           };
-          homelab.monitoring.enable = false;
-          deployment.tags = [ ];
         };
 
         pve = {
