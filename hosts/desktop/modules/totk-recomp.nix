@@ -14,7 +14,7 @@ let
       name = "totk-recomp";
       targetPkgs = p: pkgs.appimageTools.defaultFhsEnvArgs.targetPkgs p ++ libraries p;
       runScript = pkgs.writeShellScript "totk-recomp" ''
-        cd "$HOME/Games/totk-recomp/game"
+        cd "$HOME/Data/totk-recomp/game"
         exec ./totk "$@"
       '';
     }
@@ -27,7 +27,7 @@ in
 
   home-manager.users.shane.xdg.desktopEntries.totk-recomp = {
     name = "Tears of the Kingdom";
-    comment = "TotK Recomp, built from the dump in ~/Games/totk-recomp";
+    comment = "TotK Recomp, built from the dump in ~/Data/totk-recomp";
     exec = "totk-recomp";
     icon = "applications-games";
     terminal = false;
