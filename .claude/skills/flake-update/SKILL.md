@@ -54,10 +54,10 @@ Then:
   and each hand-switched host costs one evaluation of 15 to 60 seconds, so
   run the whole hive in the background.
 - Warnings: build the hive on the old and new lock through
-  `scripts/quietly.sh colmena build --on <host> --option eval-cache false`
+  `scripts/quietly.sh colmena build --on <host> --nix-option eval-cache false`
   (a cached eval prints no warnings) and keep the `evaluation warning:`
   lines that only the new lock prints. Trace one to its source with
-  `--option abort-on-warn true --show-trace`.
+  `--nix-option abort-on-warn true --show-trace`.
 
 Changelogs cover nixpkgs, home-manager, nix-darwin and omniwm. Everything
 else is covered by the closure diffs and the builds; name any moved input
