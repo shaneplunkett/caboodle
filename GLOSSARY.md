@@ -21,7 +21,7 @@ _Avoid_: node, hive node
 A host that runs services: PVE, Cube, every guest, and the mini. The guests deploy when a merge lands on `main`, the desktop applies the mini and the runner, and PVE and Cube are switched by hand. The mini is a workstation too.
 
 **Workstation**:
-A host that carries Shane's own setup: home-manager, fish and fonts. The desktop, the MacBook and the mini.
+A host that carries Shane's own setup: home-manager, fish and fonts. The desktop, the MacBook, the mini and the code guest.
 _Avoid_: machine Shane sits at
 
 **Guest**:
