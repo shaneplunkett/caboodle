@@ -18,6 +18,15 @@ and HACS can't work at all. Most of its config lives in the UI anyway.
   move fails the deploy with podman's "no space left on device", then passes
   on the next one, after the prune. Size it for that peak, not for what `df`
   shows at rest.
+- **The prune waits for the containers by starting them.** `clean-after-deploy`
+  is ordered after every container's unit, but a switch starts each changed
+  unit as its own job, and systemd only holds a job back for one that's already
+  queued. `clean-after-deploy` sorts first, so it used to run while the
+  containers were still being recreated. The prune picked their images as
+  unused, a container claimed them before it got there, podman exited 125 and
+  the deploy went red with everything running. So the unit starts the containers
+  itself first, which waits until they're up. If one won't start, nothing is
+  pruned and the old generation stays.
 
 ## First setup
 
