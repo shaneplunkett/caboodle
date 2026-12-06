@@ -13,21 +13,29 @@
     extraArgs = "--keep 1";
   };
 
-  systemd.services.clean-after-deploy = {
-    description = "Drop the last deploy's generation and images";
-    wantedBy = [ "multi-user.target" ];
-    after = map (name: "podman-${name}.service") (
-      builtins.attrNames config.virtualisation.oci-containers.containers
-    );
-    restartTriggers = [ config.system.configurationRevision ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart =
-        lib.optional config.programs.nh.clean.enable "${config.systemd.package}/bin/systemctl start --no-block nh-clean.service"
-        ++ lib.optional config.virtualisation.podman.enable "${config.systemd.package}/bin/systemctl start --no-block podman-prune.service";
+  systemd.services.clean-after-deploy =
+    let
+      systemctl = "${config.systemd.package}/bin/systemctl";
+      containers = map (name: "podman-${name}.service") (
+        builtins.attrNames config.virtualisation.oci-containers.containers
+      );
+    in
+    {
+      description = "Drop the last deploy's generation and images";
+      wantedBy = [ "multi-user.target" ];
+      after = containers;
+      restartTriggers = [ config.system.configurationRevision ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStartPre = lib.optional (
+          containers != [ ]
+        ) "${systemctl} start ${lib.concatStringsSep " " containers}";
+        ExecStart =
+          lib.optional config.programs.nh.clean.enable "${systemctl} start --no-block nh-clean.service"
+          ++ lib.optional config.virtualisation.podman.enable "${systemctl} start --no-block podman-prune.service";
+      };
     };
-  };
 
   users.users.root.openssh.authorizedKeys.keys =
   [
