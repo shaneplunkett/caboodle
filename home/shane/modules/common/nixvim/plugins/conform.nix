@@ -12,7 +12,10 @@
       rustfmt
       sqlfluff
       nixfmt
-      hadolint
+      (hadolint.override {
+        spdx = haskell.lib.compose.doJailbreak haskellPackages.spdx;
+        language-docker = haskell.lib.compose.doJailbreak haskellPackages.language-docker;
+      })
       rubocop
       gofumpt
       gotools
