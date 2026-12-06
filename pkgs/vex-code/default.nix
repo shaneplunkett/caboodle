@@ -74,6 +74,11 @@ let
     src = namedSrc;
     sourceRoot = "${namedSrc.name}/native/resource-monitor";
     cargoHash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
+    # This test compares against macOS's own ps and date. The build has no ps
+    # on PATH, and its date is coreutils', which reads -r as a file.
+    checkFlags = lib.optionals stdenv.hostPlatform.isDarwin [
+      "--skip=mac_process_identities::reports_the_same_process_group_and_start_second_as_ps"
+    ];
     meta.mainProgram = "t3-resource-monitor";
   };
 
