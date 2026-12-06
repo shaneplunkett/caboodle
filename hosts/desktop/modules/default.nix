@@ -12,6 +12,7 @@
     ./programs.nix
     ./services
     ./sunshine.nix
+    ./totk-recomp.nix
     ./vr.nix
     ./waydroid.nix
 
