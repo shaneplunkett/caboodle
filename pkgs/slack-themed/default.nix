@@ -1,9 +1,9 @@
 {
   asar,
   cctools,
-  darwin,
   lib,
   python3,
+  rcodesign,
   slack,
   stdenvNoCC,
 }:
@@ -18,7 +18,10 @@
 # so there the repack also updates the fingerprint in Info.plist and the digest
 # of it that Electron 45 bakes into Electron Framework. Patching the framework
 # breaks Slack's signature on it, and its helpers run with library validation,
-# so the whole bundle is re-signed ad hoc.
+# so the whole bundle is re-signed ad hoc. rcodesign carries a binary's old
+# flags and entitlements into its new signature, and macOS kills an ad hoc app
+# that claims Slack's associated domains and keychain group, so every binary's
+# old signature is stripped first.
 let
   inherit (stdenvNoCC.hostPlatform) isDarwin;
   app = "$out/Applications/Slack.app";
@@ -42,8 +45,8 @@ slack.overrideAttrs (
       ++ [ asar ]
       ++ lib.optionals isDarwin [
         cctools
-        darwin.sigtool
         python3
+        rcodesign
       ];
 
     postInstall =
@@ -70,7 +73,13 @@ slack.overrideAttrs (
       + lib.optionalString isDarwin ''
 
         ${fingerprint "update"}
-        codesign --force --deep --sign - "${app}"
+        find "${app}" -type f -print0 | while IFS= read -r -d "" file; do
+          if lipo -archs "$file" >/dev/null 2>&1; then
+            codesign_allocate -r -i "$file" -o "$file.unsigned"
+            mv "$file.unsigned" "$file"
+          fi
+        done
+        rcodesign sign "${app}"
       '';
   }
 )
