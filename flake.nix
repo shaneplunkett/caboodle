@@ -284,6 +284,7 @@
             macbook-air = workstationPkgs "aarch64-darwin";
             desktop = workstationPkgs "x86_64-linux";
             deck = workstationPkgs "x86_64-linux";
+            code = workstationPkgs "x86_64-linux";
           };
           inherit nix-darwin;
           specialArgs = { inherit inputs vex-brain; };
@@ -556,6 +557,18 @@
             disk = 200;
             background = true;
           };
+          deployment.tags = [ ];
+        };
+
+        code = incus "code" {
+          homelab.lanAddress = "192.168.1.163";
+          homelab.guest = {
+            host = "pve";
+            cores = 12;
+            memory = 32768;
+            disk = 200;
+          };
+          homelab.monitoring.enable = false;
           deployment.tags = [ ];
         };
 

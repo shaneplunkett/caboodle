@@ -1,0 +1,64 @@
+# Code
+
+NixOS Incus container on PVE running vex-code's server, so the agents work
+here and every other machine is a window onto it. Its size is
+`homelab.guest` in `flake.nix`, `terraform/incus.tf` makes it, and the
+service is `modules/services/vex-code`.
+
+It's a guest and a workstation at once. It imports `modules/workstation` and
+carries Shane's home (`home/shane/homecode.nix`), because the agents need the
+same Claude, Codex, skills, hooks and MCP servers the desktop has. The user
+is `shane` at `/home/shane`, the desktop's own path, because T3's settings
+and threads hold absolute paths.
+
+## How it runs
+
+The server is `t3code.service`, a systemd user unit from Home Manager's
+`programs.t3code.server`. `shane` lingers, so it starts at boot with nobody
+logged in. It listens on `127.0.0.1` only, and `vex-code-serve.service` has
+Tailscale Serve publish it to the tailnet over HTTPS as `code`.
+
+```sh
+ssh code systemctl --user status t3code
+ssh code journalctl --user -u t3code -f
+```
+
+## Signing in
+
+Ingress has no route to it, so it has no `shaneplunkett.com` name and sits
+behind no Pocket ID gate. Only the tailnet reaches it, and T3's own pairing
+decides who gets in. The desktop and phone apps bring that pairing with them
+and couldn't get through oauth2-proxy. `ssh code t3 pair` mints a link for a
+new device.
+
+## After a reboot
+
+rbw's agent comes back locked. The MCP servers and hooks that read from it
+fail until it's unlocked, from `ssh code` or a T3 terminal:
+
+```sh
+rbw unlock
+```
+
+## Gotchas
+
+- **One identity, one server.** `~/.t3/userdata` holds the machine's
+  identity and its keys. Two servers started from copies of that folder
+  fight over it, so a copy never runs anywhere else while this one is up.
+- **The unit copies three settings from the one `t3 service install`
+  writes.** The agents share the server's cgroup, and systemd's default
+  stops the whole unit when the kernel kills one of them for memory, so
+  `OOMPolicy` is `continue`. `KillMode` is `mixed`, so a stop signals the
+  server first and only kills what's left once the timeout runs out.
+  `Restart` is `always`, so the server comes back after a clean exit too.
+- **`shane` has no sudo here.** The agents run as `shane`, and root is
+  `ssh root@code`.
+- **nh's clean runs weekly and leaves gcroots alone.** Every other guest
+  cleans daily and again after each deploy, which here would drop every
+  worktree's dev shell while an agent is using it. A deleted worktree's roots
+  dangle, and the next collection takes what they held.
+- **nix-ld is on**, from `modules/workstation/nixos/nix-ld.nix`, which the
+  desktop shares. T3 downloads Google's prebuilt `chrome-headless-shell` for
+  its browser tabs and HTML renders and has no setting for a Nix-built one,
+  and the libraries listed there are what it links against. The same switch
+  runs prebuilt wheels like ruff's.
