@@ -45,6 +45,10 @@
     stateVersion = 6;
   };
 
+  users.users.shane.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILdTY8wgvOF7hBkxKBJa8SwjtfsL8BEDZA2xOFZaLsLj shane@code"
+  ];
+
   home-manager.users.shane = {
     imports = [ ../home/shane/homemacserver.nix ];
     programs.vex-cli.sync.enable = false;

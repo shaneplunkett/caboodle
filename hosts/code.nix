@@ -1,4 +1,10 @@
-{ inputs, lib, ... }:
+{
+  inputs,
+  lib,
+  nodes,
+  pkgs,
+  ...
+}:
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
@@ -14,7 +20,29 @@
     openssh.authorizedKeys.keyFiles = [ ../modules/workstation/authorized-keys ];
   };
 
-  home-manager.users.shane = import ../home/shane/homecode.nix;
+  home-manager.users.shane = {
+    imports = [ ../home/shane/homecode.nix ];
+
+    programs.ssh.settings = lib.mapAttrs (_: node: {
+      HostName = lib.mkForce node.config.homelab.lanAddress;
+    }) (lib.filterAttrs (_: node: node.config.homelab.lanAddress != null) nodes);
+  };
+
+  environment.systemPackages = with pkgs; [
+    bun
+    gcc
+    gh
+    imagemagick
+    lsof
+    p7zip
+    psmisc
+    python3
+    unzip
+    wget
+    xz
+    yq-go
+    zip
+  ];
 
   programs.nh.clean = {
     dates = lib.mkForce "weekly";
