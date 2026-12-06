@@ -10,6 +10,10 @@
 #
 # The Incus provider reads its client certificate from INCUS_CONF. The job only
 # applies what scripts/terraform-guard.sh passes, and the desktop applies anything.
+#
+# Init gets three goes, 20 seconds apart. Terraform Cloud sometimes answers
+# init's first request with an error for a few seconds, and Terraform's own
+# four retries are over inside two, so one bad moment used to fail the deploy.
 set -eu
 
 if [ -z "${TERRAFORM_SECRETS_DIR:-}" ]; then
@@ -44,7 +48,17 @@ cp "$root/modules/services/incus/terraform.crt" "$INCUS_CONF/client.crt"
 export INCUS_CONF
 
 cd "$root/terraform"
-terraform init -input=false -no-color >/dev/null
+for attempt in 1 2 3; do
+  if terraform init -input=false -no-color >/dev/null; then
+    break
+  fi
+  if [ "$attempt" -eq 3 ]; then
+    echo "terraform: init failed three times, so nothing was planned" >&2
+    exit 1
+  fi
+  echo "terraform: init failed, trying again in 20 seconds" >&2
+  sleep 20
+done
 terraform plan -input=false -no-color -lock-timeout=10m -out="$creds/tfplan"
 
 if [ "$mode" = apply ]; then
