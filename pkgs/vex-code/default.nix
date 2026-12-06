@@ -68,6 +68,15 @@ let
     meta.mainProgram = "t3-hyprland-snap-shot";
   };
 
+  resourceMonitor = rustPlatform.buildRustPackage {
+    pname = "t3code-resource-monitor";
+    version = "0.1.0";
+    src = namedSrc;
+    sourceRoot = "${namedSrc.name}/native/resource-monitor";
+    cargoHash = "sha256-QartZALjE2BxgfKcV3CJjtG6oSNE/Vcbz2ESx1UrRbk=";
+    meta.mainProgram = "t3-resource-monitor";
+  };
+
   unwrapped = t3code.unwrapped.overrideAttrs (
     finalAttrs: previousAttrs: {
       pname = "vex-code-unwrapped";
@@ -103,18 +112,12 @@ let
           pnpmWorkspaces
           ;
         fetcherVersion = 5;
-        hash = "sha256-2WaOGiNimJYGQTfFt8ZlCrY8sO2uv+x9M1Zg2aXlpA8=";
+        hash = "sha256-OOWOuXgI5fEcdAF+SjJnJW5waKB9vMxHHYk1JtesL1o=";
       };
 
       postPatch = ''
         substituteInPlace apps/desktop/src/app/DesktopEnvironment.ts \
           --replace-fail '? "Nightly" : "Beta";' '? "Nightly" : "Alpha";'
-
-        # Keep the nixpkgs package's loopback-only production build patch,
-        # adapted to the newer explicit-host source shape.
-        substituteInPlace apps/web/vite.config.ts \
-          --replace-fail 'const host = explicitHost || "localhost";' \
-                         'const host = explicitHost || "127.0.0.1";'
 
         # pnpm 11 defaults this to "install", which tries to repair the
         # workspace over the network when the build script starts.
@@ -226,5 +229,6 @@ in
   inherit claude-code codex;
   enableClaude = true;
   t3code-unwrapped = unwrapped;
+  t3code-resource-monitor = resourceMonitor;
 }).overrideAttrs
   { pname = "vex-code"; }
