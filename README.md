@@ -25,7 +25,7 @@ home/              Shane's home-manager configs, one per machine, and their modu
 pkgs/              packages the flake builds itself, and the overlays that add them for workstations
 terraform/         Incus containers, Hetzner, Cloudflare
 docs/              notes that the code can't explain
-tools/             small helpers (minirack planner, Cloudflare MCP headers, Music Assistant's YouTube cookie)
+tools/             small helpers (minirack planner, Music Assistant's YouTube cookie)
 ```
 
 ## Nix hosts
