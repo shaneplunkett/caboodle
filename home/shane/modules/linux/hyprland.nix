@@ -263,12 +263,14 @@ in
       workspace_rule = map (
         {
           ws,
+          scrolling ? false,
           secondary ? false,
           ...
         }:
         {
           workspace = toString ws;
         }
+        // lib.optionalAttrs scrolling { layout = "scrolling"; }
         // (
           if secondary then
             {
@@ -345,6 +347,8 @@ in
         };
 
         animations.enabled = true;
+
+        scrolling.column_width = 1.0;
 
         group = {
           col = {
