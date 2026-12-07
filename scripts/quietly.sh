@@ -1,7 +1,8 @@
 #!/bin/sh
-# Runs a Nix build or evaluation on this machine without getting in Shane's
-# way. The desktop builds the hive now, and it's also where she plays games,
-# so a build never gets to win against what she's doing:
+# Runs a Nix build or evaluation on this machine without getting in the way.
+# The code guest builds the hive to check a change, beside every agent thread,
+# and the desktop is where Shane plays games, so a build never gets to win
+# against what else the machine is doing:
 #
 # - One at a time. A second caller waits on the lock instead of racing the
 #   first, since two hive evaluations at once take a 32 GB box down.

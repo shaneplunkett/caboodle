@@ -40,6 +40,24 @@ fail until it's unlocked, from `ssh code` or a T3 terminal:
 rbw unlock
 ```
 
+## Building and deploying from here
+
+The threads run here, so this is where a change gets built to check it, where
+the `Plan:` line for a pull request comes from, and where
+`scripts/deploy.sh` runs when the runner is down. The other docs were written
+when that was the desktop. Where one says a build, a deploy or a plan comes
+from the desktop, it comes from here now. The desktop holds the same key and
+can still do any of it by hand.
+
+Colmena lives in the flake's `full` dev shell, which direnv loads in the
+checkout. Over plain SSH nothing loads it, and `scripts/in-dev-shell.sh`
+gives the default shell, which has the gate's tools and no colmena:
+
+```sh
+nix develop .#full --command scripts/quietly.sh colmena build --on <host>
+nix develop .#full --command scripts/terraform.sh
+```
+
 ## Backups and restores
 
 The backup takes `~/.t3` and the Claude and Codex folders, which hold the
