@@ -129,6 +129,16 @@ systemctl --user -M shane@ start t3code
   decrypts every agenix secret, so `scripts/deploy.sh` and
   `scripts/terraform.sh` run from here. Nothing in Nix carries the key. A
   rebuilt guest gets it copied in by hand, to `~/.ssh/id_ed25519`.
+- **Repos under `~/Projects/work` run as Shane's work identity.** The Air's
+  `work` module from `nix-config-private` covers a whole machine, and this
+  one holds personal repos too, so `hosts/code.nix` imports `workScoped`
+  instead. In those repos git uses the work email, signing key and SSH key
+  and hides her Nix files, and `gh` reads its login from `~/.config/gh-work`.
+  A worktree of one counts wherever it sits. A work repo cloned anywhere else
+  gets the personal key, and GitHub answers "Repository not found". Neither
+  Nix nor the backup carries the work key or that login. A rebuilt guest gets
+  the key copied in by hand, to `~/.ssh/id_ed25519_work`, and
+  `GH_CONFIG_DIR=~/.config/gh-work gh auth login` run again.
 - **SSH from here goes over the LAN.** The guests run Tailscale with
   `--accept-dns=false`, so the MagicDNS names the workstations' SSH aliases
   point at don't resolve. `hosts/code.nix` points each alias at the host's
