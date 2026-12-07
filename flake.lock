@@ -135,6 +135,21 @@
         "type": "github"
       }
     },
+    "crane": {
+      "locked": {
+        "lastModified": 1794962885,
+        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -591,9 +606,32 @@
         "noctalia-greeter": "noctalia-greeter",
         "noctalia-plugins": "noctalia-plugins",
         "omniwm": "omniwm",
+        "swmmplus": "swmmplus",
         "vex-brain": "vex-brain",
         "vex-code": "vex-code",
         "wallpapers": "wallpapers"
+      }
+    },
+    "swmmplus": {
+      "inputs": {
+        "crane": "crane",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796578630,
+        "narHash": "sha256-o1FDIzMrSAfnAIoseSODLdW92PuYJ9ERspwKeQXz82Q=",
+        "owner": "Revivedx",
+        "repo": "SWMMPlus",
+        "rev": "bf8b483bb9685c1a33580da3cc2ba1961e084915",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Revivedx",
+        "ref": "v1.1.1",
+        "repo": "SWMMPlus",
+        "type": "github"
       }
     },
     "systems": {

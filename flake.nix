@@ -79,6 +79,10 @@
       url = "github:shaneplunkett/noctalia-plugins";
       flake = false;
     };
+    swmmplus = {
+      url = "github:Revivedx/SWMMPlus/v1.1.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     wallpapers = {
       url = "github:shaneplunkett/wallpapers";
       flake = false;
