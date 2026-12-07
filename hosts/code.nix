@@ -21,7 +21,10 @@
   };
 
   home-manager.users.shane = {
-    imports = [ ../home/shane/homecode.nix ];
+    imports = [
+      ../home/shane/homecode.nix
+      inputs.nix-config-private.homeManagerModules.workScoped
+    ];
 
     programs.ssh.settings = lib.mapAttrs (_: node: {
       HostName = lib.mkForce node.config.homelab.lanAddress;
