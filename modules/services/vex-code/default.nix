@@ -1,11 +1,51 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   port = 3773;
   user = "shane";
+  inherit (config.users.users.${user}) home group;
   tailscale = lib.getExe config.services.tailscale.package;
+  userdata = "${home}/.t3/userdata";
+  database = "${userdata}/statev2.sqlite";
+  dumps = "/var/backup/vex-code";
 in
 {
   users.users.${user}.linger = true;
+
+  homelab.backup = {
+    paths = [
+      dumps
+      "${home}/.t3"
+      "${home}/.claude"
+      "${home}/.claude-work"
+      "${home}/.codex"
+      "${home}/.codex-bare"
+      "${home}/.codex-code"
+    ];
+    exclude = [
+      "${database}*"
+      "${userdata}/state.sqlite*"
+      "${userdata}/browser-artifacts"
+      "${userdata}/caches"
+      "${userdata}/logs"
+      "${home}/.t3/caches"
+      "${home}/.t3/dev"
+      "${home}/.t3/tools"
+      "${home}/.t3/worktrees"
+    ];
+    prepare = ''
+      install -d -m 0700 -o ${user} -g ${group} ${dumps}
+      if [ -e ${database} ]; then
+        rm -f ${dumps}/statev2.sqlite
+        ${lib.getExe' pkgs.util-linux "runuser"} -u ${user} -- \
+          ${lib.getExe' pkgs.sqlite "sqlite3"} ${database} "VACUUM INTO '${dumps}/statev2.sqlite'"
+      fi
+    '';
+  };
 
   home-manager.users.${user} =
     { config, lib, ... }:
