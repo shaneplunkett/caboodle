@@ -7,7 +7,7 @@
   skills = inputs.ai-skills.lib.skills.${pkgs.stdenv.hostPlatform.system};
   inherit (inputs.ai-skills.lib) prompts;
 
-  inherit (import ./hooks { inherit pkgs lib; }) vexHooksFor linkedHooksFor linkedVexHooksFor;
+  inherit (import ./hooks { inherit pkgs lib; }) vexHooksFor linkedHooksFor;
 
   mkSkillTree =
     {

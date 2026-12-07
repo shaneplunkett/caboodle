@@ -46,8 +46,8 @@ The MCP servers keep working, since their tokens are in T3 and not in rbw.
 
 T3 hands the agents their MCP servers, from its own list in Settings, and
 Nix declares none. With the gateway on (Settings, Labs), a server that signs
-in through a browser is signed in once, in T3, and Claude and every Codex
-home reach it through that. Before, each of them signed in separately.
+in through a browser is signed in once, in T3, and Claude and Codex reach
+it through that. Before, each of them signed in separately.
 
 The list has three layers. A server is added once for the whole machine,
 switched on or off. A project can flip that switch for itself, and so can a

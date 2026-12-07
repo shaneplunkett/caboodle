@@ -2,22 +2,49 @@
   config,
   lib,
   palette,
+  pkgs,
   ...
 }:
 let
   inherit (config.home) homeDirectory;
   inherit (palette) withHash;
   codex = lib.getExe config.programs.codex.package;
+  jq = lib.getExe pkgs.jq;
+  settings = lib.escapeShellArg "${homeDirectory}/.t3/userdata/settings.json";
+  retiredProviders = [
+    "codexCode"
+    "codexBare"
+  ];
+  retire = lib.escapeShellArg ''
+    del(.providerInstances[$retired[]])
+    | if (.reviewGuideModelSelection.instanceId as $id | $retired | index($id))
+      then .reviewGuideModelSelection.instanceId = "codex"
+      else .
+      end
+  '';
 in
 {
+  home.activation.t3codeRetiredProviders = lib.hm.dag.entryAfter [ "t3codeSettingsActivation" ] ''
+    if [ -z "''${DRY_RUN:-}" ] && [ -s ${settings} ]; then
+      tmp="$(mktemp ${settings}.XXXXXX)"
+      if ${jq} --argjson retired ${lib.escapeShellArg (builtins.toJSON retiredProviders)} ${retire} ${settings} > "$tmp"; then
+        chmod 600 "$tmp"
+        mv "$tmp" ${settings}
+      else
+        rm -f "$tmp"
+        echo "Couldn't retire providers in "${settings} >&2
+      fi
+    fi
+  '';
+
   programs.t3code.userSettings = {
     defaultModelSelection.instanceId = "claudeAgent";
 
     providerInstances = {
       codex = {
         driver = "codex";
-        displayName = "Vex";
-        accentColor = withHash.mauve;
+        displayName = "Codex";
+        accentColor = withHash.red;
         enabled = true;
         usageAccess = "allowed";
         config = {
@@ -27,33 +54,9 @@ in
         };
       };
 
-      codexCode = {
-        driver = "codex";
-        displayName = "Code Girly";
-        accentColor = withHash.red;
-        enabled = true;
-        usageAccess = "allowed";
-        config = {
-          enabled = true;
-          binaryPath = codex;
-          homePath = "${homeDirectory}/${config.vex.ai.codex.codeConfigDir}";
-        };
-      };
-
-      codexBare = {
-        driver = "codex";
-        displayName = "Codex Bare";
-        enabled = true;
-        usageAccess = "allowed";
-        config = {
-          enabled = true;
-          binaryPath = codex;
-          homePath = "${homeDirectory}/${config.vex.ai.codex.bareConfigDir}";
-        };
-      };
-
       claudeAgent = {
         driver = "claudeAgent";
+        displayName = "Claude";
         enabled = true;
         usageAccess = "allowed";
         config = {
