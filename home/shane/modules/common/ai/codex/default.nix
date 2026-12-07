@@ -12,16 +12,12 @@ let
 
   codexPackage = pkgs.codex;
   codexConfigDir = ".codex";
-  codexCodeConfigDir = ".codex-code";
-  codexBareConfigDir = ".codex-bare";
   hookLinks = {
     inherit homeDirectory;
     dir = ".local/share/codex-hooks";
   };
 
-  sharedCodexHooks = aiHelpers.linkedHooksFor "codex" hookLinks;
-
-  codexHooks = aiHelpers.linkedVexHooksFor "codex" hookLinks;
+  codexHooks = aiHelpers.linkedHooksFor "codex" hookLinks;
 
   codexSettings = {
     model = "gpt-5.6-sol";
@@ -98,49 +94,6 @@ let
   };
 
   codexConfigSeed = tomlFormat.generate "codex-config.toml" codexSettings;
-
-  codeGirlySettings = codexSettings // {
-    inherit (sharedCodexHooks) hooks;
-    skills.config =
-      map
-        (path: {
-          inherit path;
-          enabled = false;
-        })
-        [
-          "${homeDirectory}/${codexCodeConfigDir}/skills/.system/imagegen/SKILL.md"
-          "${homeDirectory}/${codexCodeConfigDir}/skills/.system/plugin-creator/SKILL.md"
-          "${homeDirectory}/${codexCodeConfigDir}/skills/chronicle/SKILL.md"
-        ];
-  };
-
-  codeGirlyConfigSeed = tomlFormat.generate "codex-code-config.toml" codeGirlySettings;
-
-  mutableCodexHomes = [
-    {
-      dir = codexConfigDir;
-      seed = codexConfigSeed;
-    }
-    {
-      dir = codexCodeConfigDir;
-      seed = codeGirlyConfigSeed;
-    }
-  ];
-
-  codexBareSettings = {
-    model = "gpt-6-astra";
-    model_reasoning_effort = "medium";
-
-    features = {
-      apps = false;
-      memories = false;
-      plugin_sharing = false;
-      plugins = false;
-      remote_plugin = false;
-    };
-  };
-
-  codexBareConfigSeed = tomlFormat.generate "codex-bare-config.toml" codexBareSettings;
 
   codexConfigMerger = pkgs.writeShellApplication {
     name = "codex-config-merge";
@@ -265,29 +218,13 @@ let
 
 in
 {
-  options.vex.ai.codex = {
-    configDir = lib.mkOption {
-      type = lib.types.str;
-      description = "Home-relative Codex config directory.";
-    };
-
-    codeConfigDir = lib.mkOption {
-      type = lib.types.str;
-      description = "Home-relative Codex directory for the lightweight coding companion.";
-    };
-
-    bareConfigDir = lib.mkOption {
-      type = lib.types.str;
-      description = "Home-relative vanilla Codex directory sharing the main dir's auth.";
-    };
+  options.vex.ai.codex.configDir = lib.mkOption {
+    type = lib.types.str;
+    description = "Home-relative Codex config directory.";
   };
 
   config = {
-    vex.ai.codex = {
-      configDir = codexConfigDir;
-      codeConfigDir = codexCodeConfigDir;
-      bareConfigDir = codexBareConfigDir;
-    };
+    vex.ai.codex.configDir = codexConfigDir;
 
     home = {
       file =
@@ -295,56 +232,25 @@ in
           dir = "${codexConfigDir}/skills";
           inherit (aiHelpers) skills;
         })
-        // (aiHelpers.mkSkillTree {
-          dir = "${codexCodeConfigDir}/skills";
-          inherit (aiHelpers) skills;
-        })
-        // codexHooks.files
-        // sharedCodexHooks.files
-        // {
-          "${codexCodeConfigDir}/AGENTS.md".text = aiHelpers.prompts.personal;
-        };
+        // codexHooks.files;
 
-      activation = {
-        codexMutableConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-          lib.concatMapStringsSep "\n" mutableConfigActivation mutableCodexHomes
-        );
-
-        codexCodeAuth = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          codeDir="${homeDirectory}/${codexCodeConfigDir}"
-          $DRY_RUN_CMD mkdir -p "$codeDir"
-          if [ ! -e "$codeDir/auth.json" ] && [ ! -L "$codeDir/auth.json" ]; then
-            $DRY_RUN_CMD ln -s "${homeDirectory}/${codexConfigDir}/auth.json" "$codeDir/auth.json"
-          fi
-        '';
-
-        codexBareHome = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          bareDir="${homeDirectory}/${codexBareConfigDir}"
-          $DRY_RUN_CMD mkdir -p "$bareDir"
-          if [ ! -e "$bareDir/auth.json" ] && [ ! -L "$bareDir/auth.json" ]; then
-            $DRY_RUN_CMD ln -s "${homeDirectory}/${codexConfigDir}/auth.json" "$bareDir/auth.json"
-          fi
-          if [ -z "''${DRY_RUN_CMD:-}" ]; then
-            ${codexConfigMerger}/bin/codex-config-merge "${codexBareConfigSeed}" "$bareDir/config.toml"
-          else
-            $DRY_RUN_CMD merge managed Codex settings into "$bareDir/config.toml"
-          fi
-        '';
-      };
+      activation.codexMutableConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] (mutableConfigActivation {
+        dir = codexConfigDir;
+        seed = codexConfigSeed;
+      });
     };
 
     programs = {
       fish.shellAliases = {
         cx = "codex";
         cxr = "codex resume --last";
-        cxb = "CODEX_HOME=$HOME/${codexBareConfigDir} codex";
       };
 
       codex = {
         enable = true;
         package = codexPackage;
 
-        context = aiHelpers.prompts.vexCodex;
+        context = aiHelpers.prompts.personal;
         skills = { };
         settings = { };
         rules = { };

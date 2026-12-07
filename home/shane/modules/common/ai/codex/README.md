@@ -1,25 +1,26 @@
 # Codex
 
-There are three Codex homes, all signed in to the same account.
+There's one Codex home, `~/.codex`: the managed context, the skills and
+the shared hooks. It's the "Codex" provider in T3 and what a plain `codex`
+in a terminal uses, and so does the Codex plugin for Claude Code.
 
-- `~/.codex` is Vex's: the managed context, skills, hooks and shared MCP
-  servers, plus `vex boot` on `SessionStart`.
-- `~/.codex-code` is Code Girly's. She has her own writable home and session
-  history, and the shared hooks without `vex boot`.
-- `~/.codex-bare` is stock Codex, with none of the managed context, skills,
-  hooks or MCP servers. It's for pull request reviews through the Codex
-  plugin for Claude Code (`CODEX_HOME`) and the Codex Bare provider. It pins a
-  model and turns off the remote plugin and app sync, which would otherwise
-  fill the home the first time the app server starts.
+It took over from three. `~/.codex` was Vex's, with `vex boot` on
+`SessionStart`. `~/.codex-code` was Code Girly's, whose setup the one home
+has now. `~/.codex-bare` was stock Codex. The two spare homes are still on
+disk with their session history, and nothing manages them.
 
-`vex.ai.codex` publishes the three directory names for other modules, such
-as vex-code.
+`vex.ai.codex.configDir` publishes the directory name for other modules,
+such as vex-code.
 
 ## Gotchas
 
-- Codex rewrites `auth.json` in place when it refreshes the token, so the
-  other two homes symlink `~/.codex/auth.json` instead of copying it. A copy
-  would drift onto a stale token.
+- T3 ties a thread to its provider's id, not its name. The one Codex kept
+  Vex's id, `codex`, so Vex's old threads carry on with it. Code Girly's and
+  Codex Bare's threads still open with their history, and carrying one on
+  means switching it to another provider.
+- Home Manager merges into T3's `settings.json`, so dropping a provider from
+  Nix leaves its entry behind. `retiredProviders` in `../vex-code.nix`
+  deletes the listed ids on every switch.
 - `config.toml` is merged on every switch rather than linked, so Codex can
   still write its runtime fields into it.
 - Codex runs a hook only once it's been approved, and the approval hash covers
@@ -29,7 +30,7 @@ as vex-code.
   each hook's command is a stable link under `~/.local/share/codex-hooks`.
   Editing a script keeps its approval. Adding a hook, changing a timeout or
   matcher, or inserting one ahead of others in the same event needs approving
-  again, so open `codex` in a terminal for each home after a switch like that.
+  again, so open `codex` in a terminal after a switch like that.
 - `features.multi_agent_v2` uses the `agents` tool namespace and shows the
   spawn metadata, because GPT-5.6 Sol's reserved `collaboration.spawn_agent`
   schema hides custom agent and model routing. Drop it once

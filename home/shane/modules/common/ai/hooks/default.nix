@@ -132,5 +132,4 @@ in
 {
   vexHooksFor = harness: hooksIn harness (storeCommand harness) (sharedHooks ++ vexHooks);
   linkedHooksFor = harness: linkedHooksIn harness sharedHooks;
-  linkedVexHooksFor = harness: linkedHooksIn harness (sharedHooks ++ vexHooks);
 }
