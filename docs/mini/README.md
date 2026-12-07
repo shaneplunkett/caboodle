@@ -92,8 +92,9 @@ as well as the tailnet.
 
 ## Tuned for agents
 
-The mini is the only T3 Code backend, so it's tuned for agents spawning lots
-of short processes over lots of small files, not for someone sitting at it.
+The mini is T3 Code's backend for Mac work, beside `code` for everything
+else, so it's tuned for agents spawning lots of short processes over lots of
+small files, not for someone sitting at it.
 
 - **The server runs `Interactive`.** A launchd job with no `ProcessType`
   gets light CPU and I/O throttling, and everything it spawns inherits it, so
