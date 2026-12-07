@@ -1,10 +1,9 @@
-{ aiHelpers, inputs, ... }:
+{ aiHelpers, ... }:
 {
   programs = {
     claude-code = {
       context = aiHelpers.prompts.personal;
       inherit (aiHelpers) skills;
-      plugins.paper-desktop = "${inputs.paper-plugins}/plugins/paper-desktop";
 
       settings = {
         feedbackSurveyRate = 0;

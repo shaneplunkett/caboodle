@@ -207,9 +207,8 @@ Deck; see [docs/workstation](../workstation/README.md#emulation). Here,
 - Paper runs on the Electron its deb bundles, patched for NixOS, not on
   nixpkgs' Electron the way Linear does. Paper picks its servers by whether
   it's a packaged app, and run unpackaged it signs in to their staging
-  servers. On launch it copies its `paper` CLI to `~/.paper/bin/paper`,
-  which is what the `paper-desktop` Claude plugin runs, so the MCP only
-  connects once the app has opened at least once and is still running.
+  servers. Agents reach Paper through its remote MCP server in T3's list,
+  not through the app, so it doesn't need to be open for them.
   Bump it with `nix run .#nixosConfigurations.desktop.pkgs.paper-desktop.updateScript`.
 - `gvfs` uses the plain package. COSMIC Files mounts drives and network
   shares through GIO, and the module's default is GNOME's build with
