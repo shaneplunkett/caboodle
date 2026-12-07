@@ -235,6 +235,10 @@ in
           ];
         }
         {
+          match.class = "^google-chrome$";
+          focus_on_activate = false;
+        }
+        {
           match.title = "^.*Volume Control$";
           float = true;
           size = [
