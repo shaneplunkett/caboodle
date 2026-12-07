@@ -118,6 +118,30 @@ UI or an MDM profile can change, and it's keyed to a path or a signature that
 moves into a new store path with each vex-code bump. So it isn't declared
 here.
 
+### The LAN is closed to T3's tools
+
+macOS's Local Network privacy lets a program reach an address on the LAN only
+once it's been allowed, under Privacy & Security › Local Network. Apple's own
+binaries are let through, so `/usr/bin/ssh`, `/usr/bin/curl` and an SSH
+session all work. A program T3 starts from the Nix store isn't, and its
+connection fails with "No route to host" (`EHOSTUNREACH`), with nothing in
+T3's log to say why.
+
+The grant is keyed to the program's path, like the one above, so allowing
+`node` lasts until the next bump moves it. The list on the mini holds old
+store paths of `node` from doing exactly that.
+
+Tailnet addresses aren't the LAN, and the same programs reach them. So
+anything an agent here needs from a guest goes over Tailscale:
+
+- The MCP servers in the mini's T3 list that live on guests use tailnet
+  names: Home Assistant at `http://home.tail1d49f8.ts.net:8123/api/mcp` and
+  Grafana at `http://monitoring.tail1d49f8.ts.net:3000`. They skip ingress,
+  so they're plain HTTP inside Tailscale's own encryption. On `code` the
+  same two use their `shaneplunkett.com` names (`docs/pve/code.md`).
+- From a thread, `/usr/bin/ssh` and `/usr/bin/curl` reach LAN addresses where
+  the Nix ones can't.
+
 ## The runner
 
 This is a trial. The [runner on PVE](../pve/runner.md) can't build darwin, so a
