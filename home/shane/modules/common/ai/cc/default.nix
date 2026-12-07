@@ -3,7 +3,6 @@
   programs = {
     claude-code = {
       context = aiHelpers.prompts.personal;
-      enableMcpIntegration = true;
       inherit (aiHelpers) skills;
       plugins.paper-desktop = "${inputs.paper-plugins}/plugins/paper-desktop";
 

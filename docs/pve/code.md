@@ -7,7 +7,7 @@ service is `modules/services/vex-code`.
 
 It's a guest and a workstation at once. It imports `modules/workstation` and
 carries Shane's home (`home/shane/homecode.nix`), because the agents need the
-same Claude, Codex, skills, hooks and MCP servers the desktop has. The user
+same Claude, Codex, skills and hooks the desktop has. The user
 is `shane` at `/home/shane`, the desktop's own path, because T3's settings
 and threads hold absolute paths.
 
@@ -33,12 +33,39 @@ new device.
 
 ## After a reboot
 
-rbw's agent comes back locked. The MCP servers and hooks that read from it
-fail until it's unlocked, from `ssh code` or a T3 terminal:
+rbw's agent comes back locked. The hooks that read from it fail until it's
+unlocked, from `ssh code` or a T3 terminal:
 
 ```sh
 rbw unlock
 ```
+
+The MCP servers keep working, since their tokens are in T3 and not in rbw.
+
+## MCP servers
+
+T3 hands the agents their MCP servers, from its own list in Settings, and
+Nix declares none. With the gateway on (Settings, Labs), a server that signs
+in through a browser is signed in once, in T3, and Claude and every Codex
+home reach it through that. Before, each of them signed in separately.
+
+The list has three layers. A server is added once for the whole machine,
+switched on or off. A project can flip that switch for itself, and so can a
+single thread. So a server that only one repo wants sits in the list
+switched off, with that project turning it on.
+
+A token goes in through a card that an agent pops up with `request_secret`,
+and T3 keeps it in `~/.t3/userdata/secrets`. The backup takes that folder
+and `settings.json`, so a restore brings the list and its tokens back.
+
+- A card's token can only be used by a thread on the server that asked for
+  it. A thread on the mini can't attach a token to a server on `code`.
+- A server that runs as a command, like Grafana's, needs its program on the
+  `t3code` unit's `PATH`, which is Shane's profile.
+  `modules/services/vex-code` installs `mcp-grafana` for that reason.
+- Home Manager's merge into `settings.json` only wins on the keys Nix
+  declares, so a rebuild leaves the list alone.
+- The list isn't in Nix yet. It moves there once it has settled.
 
 ## Building and deploying from here
 
