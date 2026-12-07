@@ -140,10 +140,15 @@ systemctl --user -M shane@ start t3code
   the key copied in by hand, to `~/.ssh/id_ed25519_work`, and
   `GH_CONFIG_DIR=~/.config/gh-work gh auth login` run again.
 - **SSH from here goes over the LAN.** The guests run Tailscale with
-  `--accept-dns=false`, so the MagicDNS names the workstations' SSH aliases
-  point at don't resolve. `hosts/code.nix` points each alias at the host's
-  LAN address instead, which is also how colmena finds them from here. A
-  laptop has no LAN address and can't be reached.
+  `--accept-dns=false`, so a deploy never waits on Tailscale or on the DNS
+  guests it's switching. `hosts/code.nix` points each SSH alias at the host's
+  LAN address, which is also how colmena finds them from here.
+- **Tailnet names still resolve, and only those.** T3 reaches its linked
+  machines, the mini and the laptops, by their MagicDNS names. A resolved
+  delegate in `hosts/code.nix` sends lookups under the tailnet's suffix to
+  Tailscale's own resolver at `100.100.100.100`, which answers whatever
+  `--accept-dns` says. Every other name still goes to Blocky over the LAN.
+  Without it T3 shows every linked machine as unreachable.
 - **nh's clean runs weekly and leaves gcroots alone.** Every other guest
   cleans daily and again after each deploy, which here would drop every
   worktree's dev shell while an agent is using it. A deleted worktree's roots
