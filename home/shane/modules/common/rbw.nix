@@ -13,9 +13,9 @@ in
       email = "shane@shaneplunkett.com";
       lock_timeout = 604800;
       # Prompts inline in whatever terminal ran rbw, including T3 Code's, on
-      # every machine. Anything without a terminal (MCP servers, hooks) can't
-      # prompt and fails loudly instead; the rbw-locked session hook tells
-      # agents when that will happen.
+      # every machine. Anything without a terminal (hooks) can't prompt and
+      # fails loudly instead; the rbw-locked session hook tells agents when
+      # that will happen.
       pinentry = pkgs.pinentry-tty;
     };
   };

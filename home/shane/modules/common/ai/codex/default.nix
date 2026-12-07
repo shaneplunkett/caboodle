@@ -14,48 +14,6 @@ let
   codexConfigDir = ".codex";
   codexCodeConfigDir = ".codex-code";
   codexBareConfigDir = ".codex-bare";
-  codexMcpServer =
-    _name: server:
-    let
-      isHttp = (server.url or null) != null;
-      alwaysStripKeys = [
-        "bearer_token"
-        "disabled"
-        "headers"
-        "oauth"
-        "oauth_resource"
-        "type"
-      ];
-      stdioOnlyKeys = [
-        "args"
-        "command"
-        "cwd"
-        "env"
-        "env_vars"
-      ];
-      httpOnlyKeys = [
-        "bearer_token_env_var"
-        "env_http_headers"
-        "http_headers"
-        "url"
-      ];
-      transportKeys = if isHttp then stdioOnlyKeys else httpOnlyKeys;
-      headers = server.headers or { };
-    in
-    (lib.filterAttrs (_: value: value != null) (
-      lib.removeAttrs server (alwaysStripKeys ++ transportKeys)
-    ))
-    // (lib.optionalAttrs (isHttp && headers != { }) {
-      http_headers = headers;
-    })
-    // {
-      enabled = !(server.disabled or false);
-    };
-
-  transformedMcpServers = lib.optionalAttrs config.programs.mcp.enable (
-    lib.mapAttrs codexMcpServer config.programs.mcp.servers
-  );
-
   hookLinks = {
     inherit homeDirectory;
     dir = ".local/share/codex-hooks";
@@ -137,9 +95,6 @@ let
     projects."/home/shane/Projects/personal/caboodle".trust_level = "trusted";
 
     inherit (codexHooks) hooks;
-  }
-  // lib.optionalAttrs (transformedMcpServers != { }) {
-    mcp_servers = transformedMcpServers;
   };
 
   codexConfigSeed = tomlFormat.generate "codex-config.toml" codexSettings;

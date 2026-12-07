@@ -6,7 +6,6 @@
 }:
 {
   imports = [
-    ./mcp
     ./cc
     ./codex
     ./vex-code.nix
