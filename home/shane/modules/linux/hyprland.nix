@@ -11,6 +11,20 @@ let
   mod = "SUPER";
   terminal = "ghostty";
 
+  innerGap = 5;
+
+  scrollingWorkspaceGaps = {
+    gaps_out = primaryWorkspaceGaps // {
+      left = 0;
+      right = 0;
+    };
+    gaps_in = {
+      top = innerGap;
+      bottom = innerGap;
+      inherit (primaryWorkspaceGaps) left right;
+    };
+  };
+
   primaryWorkspaceGaps = {
     top = 50;
     right = 70;
@@ -270,7 +284,6 @@ in
         {
           workspace = toString ws;
         }
-        // lib.optionalAttrs scrolling { layout = "scrolling"; }
         // (
           if secondary then
             {
@@ -284,6 +297,7 @@ in
               default = ws == 1;
             }
         )
+        // lib.optionalAttrs scrolling ({ layout = "scrolling"; } // scrollingWorkspaceGaps)
       ) workspaces;
 
       env = [
@@ -310,7 +324,7 @@ in
       config = {
         general = {
           border_size = 2;
-          gaps_in = 5;
+          gaps_in = innerGap;
           gaps_out = 50;
           resize_on_border = true;
 
