@@ -20,6 +20,7 @@
   }
   {
     key = "B";
+    scrolling = true;
     classes = [ "^google-chrome$" ];
     macApps = [ "com.google.Chrome" ];
   }
