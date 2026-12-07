@@ -320,6 +320,14 @@ in
     shane
     mirror
   ];
+  "backup-code.age".publicKeys = [
+    shane
+    code
+  ];
+  "backup-r2-code.age".publicKeys = [
+    shane
+    code
+  ];
   "norish-oidc-client-secret.age".publicKeys = [
     shane
     recipes
