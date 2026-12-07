@@ -6,21 +6,21 @@ and the Mac mini. Read `README.md` for how it fits together.
 
 ## Making a change
 
-- **Build:** to check a change, build here, on Shane's desktop, and only
-  through `scripts/quietly.sh`: `scripts/quietly.sh colmena build --on
-  <host>`. The wrapper runs one at a time, at idle priority, capped at 20
-  GB, so a build never gets in the way of whatever Shane is doing on the
-  machine, and a hook blocks the bare commands. A whole-hive evaluation is
-  about 15 GB and a few minutes, so build the host you changed, not the
-  hive. The local gate is `scripts/check.sh`. Flakes ignore untracked
-  files, so `git add` new files first. Nix code reads for itself, with no
-  comments.
+- **Build:** to check a change, build on `code`, the guest the threads run
+  on, and only through `scripts/quietly.sh`: `scripts/quietly.sh colmena
+  build --on <host>`. The wrapper runs one at a time, at idle priority,
+  capped at 20 GB, so builds queue behind each other and leave the guest's
+  32 GB to the agents working beside them, and a hook blocks the bare
+  commands. A whole-hive evaluation is about 15 GB and a few minutes, so
+  build the host you changed, not the hive. The local gate is
+  `scripts/check.sh`. Flakes ignore untracked files, so `git add` new files
+  first. Nix code reads for itself, with no comments.
 - **Deploy:** a merge to `main` builds every Linux host on the runner, pushes
   the closures to the cache and deploys the guests, through
   `.github/workflows/deploy.yml`, dns2 after dns1. A host that doesn't build
-  stops the run before anything switches. The desktop is the
+  stops the run before anything switches. `code` is the
   fallback: `scripts/deploy.sh <host>` builds a host here and applies it over
-  SSH, and with no arguments it applies every server. Only the desktop applies
+  SSH, and with no arguments it applies every server. Only `code` applies
   the runner and the mini, which builds on itself. PVE, Cube, the desktop, the
   Deck and the MacBook are switched by hand, each per its
   doc under `docs/`. `scripts/terraform.sh` plans Terraform with the tokens
@@ -33,7 +33,7 @@ and the Mac mini. Read `README.md` for how it fits together.
   check, plus the `Plan:` line from `scripts/terraform.sh` in the body when
   the change will make the runner plan: `terraform/`, or anything else on
   `scripts/terraform-changed.sh`'s list, a guest, a device or a port forward
-  included. That line comes from the desktop before merging, and the runner
+  included. That line comes from `code` before merging, and the runner
   applies a fresh plan at merge time. Renovate's and the `ai-skills` bumps
   merge themselves without one, and their plans are expected to find nothing.
   Rebase onto `origin/main` before filing.
@@ -42,7 +42,7 @@ and the Mac mini. Read `README.md` for how it fits together.
   which merge themselves once the check passes. Merging deploys, unless only
   `docs/` changed, so choosing when to merge is choosing when it lands. The
   runner applies Terraform on a merge that changed anything a plan reads. The
-  mini goes from the desktop when Shane asks, and so does
+  mini goes from `code` when Shane asks, and so does
   `scripts/terraform.sh apply` when the runner is down, when an earlier apply
   needs recovering, or when a plan changes the runner's own guest or deletes a
   guest, which the job refuses (`docs/pve/runner.md`). A failed deploy is a red
