@@ -24,10 +24,7 @@ in
   config = {
     vex.ai.claude = { inherit workConfigDir; };
 
-    home.file = {
-      "${workConfigDir}/skills/paper-desktop".source = "${inputs.paper-plugins}/plugins/paper-desktop";
-    }
-    // lib.mapAttrs' (
+    home.file = lib.mapAttrs' (
       name: source: lib.nameValuePair "${workConfigDir}/skills/${name}" { inherit source; }
     ) princessSkills;
 

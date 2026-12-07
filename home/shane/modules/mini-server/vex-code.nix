@@ -15,6 +15,8 @@ let
   log = "${homeDirectory}/Library/Logs/vex-code.log";
 in
 {
+  home.packages = [ pkgs.mcp-grafana ];
+
   launchd.agents.vex-code = {
     enable = true;
     config = {

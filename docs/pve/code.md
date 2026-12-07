@@ -62,7 +62,8 @@ and `settings.json`, so a restore brings the list and its tokens back.
   it. A thread on the mini can't attach a token to a server on `code`.
 - A server that runs as a command, like Grafana's, needs its program on the
   `t3code` unit's `PATH`, which is Shane's profile.
-  `modules/services/vex-code` installs `mcp-grafana` for that reason.
+  `modules/services/vex-code` installs `mcp-grafana` for that reason, and
+  the mini's `vex-code.nix` does the same for its server.
 - Home Manager's merge into `settings.json` only wins on the keys Nix
   declares, so a rebuild leaves the list alone.
 - The list isn't in Nix yet. It moves there once it has settled.
