@@ -10,6 +10,7 @@
     ./networking.nix
     ./packages.nix
     ./programs.nix
+    ./savage-wind.nix
     ./services
     ./sunshine.nix
     ./totk-recomp.nix
