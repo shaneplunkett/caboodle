@@ -76,13 +76,13 @@ systemctl --user -M shane@ start t3code
   `OOMPolicy` is `continue`. `KillMode` is `mixed`, so a stop signals the
   server first and only kills what's left once the timeout runs out.
   `Restart` is `always`, so the server comes back after a clean exit too.
-- **`shane` has no sudo here, but the key in `~/.ssh` is root on every
-  guest, this one included.** It was made on the guest and never leaves it.
-  `modules/guest.nix` trusts it as root, `hosts/mini.nix` trusts it as the
-  mini's deploy user, and it decrypts the `terraform-*` secrets, so a thread
-  here can run `scripts/deploy.sh` and `scripts/terraform.sh` the way a
-  thread on the desktop could. PVE and Cube don't trust it. Shane switches
-  those by hand with her own key.
+- **`shane` has no sudo here, but `~/.ssh` holds Shane's own key.** It's the
+  key the desktop and the mini hold, because this is a workstation with no
+  screen and its threads do what the desktop's did. That makes a thread here
+  root on every guest, this one included, and on PVE and Cube, and it
+  decrypts every agenix secret, so `scripts/deploy.sh` and
+  `scripts/terraform.sh` run from here. Nothing in Nix carries the key. A
+  rebuilt guest gets it copied in by hand, to `~/.ssh/id_ed25519`.
 - **SSH from here goes over the LAN.** The guests run Tailscale with
   `--accept-dns=false`, so the MagicDNS names the workstations' SSH aliases
   point at don't resolve. `hosts/code.nix` points each alias at the host's
