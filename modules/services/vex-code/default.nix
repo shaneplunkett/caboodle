@@ -10,7 +10,10 @@ let
   inherit (config.users.users.${user}) home group;
   tailscale = lib.getExe config.services.tailscale.package;
   userdata = "${home}/.t3/userdata";
-  database = "${userdata}/statev2.sqlite";
+  databases = [
+    "statev2"
+    "todos"
+  ];
   dumps = "/var/backup/vex-code";
 in
 {
@@ -26,8 +29,7 @@ in
       "${home}/.codex-bare"
       "${home}/.codex-code"
     ];
-    exclude = [
-      "${database}*"
+    exclude = map (name: "${userdata}/${name}.sqlite*") databases ++ [
       "${userdata}/state.sqlite*"
       "${userdata}/browser-artifacts"
       "${userdata}/caches"
@@ -39,11 +41,13 @@ in
     ];
     prepare = ''
       install -d -m 0700 -o ${user} -g ${group} ${dumps}
-      if [ -e ${database} ]; then
-        rm -f ${dumps}/statev2.sqlite
-        ${lib.getExe' pkgs.util-linux "runuser"} -u ${user} -- \
-          ${lib.getExe' pkgs.sqlite "sqlite3"} ${database} "VACUUM INTO '${dumps}/statev2.sqlite'"
-      fi
+      for name in ${lib.concatStringsSep " " databases}; do
+        if [ -e ${userdata}/$name.sqlite ]; then
+          rm -f ${dumps}/$name.sqlite
+          ${lib.getExe' pkgs.util-linux "runuser"} -u ${user} -- \
+            ${lib.getExe' pkgs.sqlite "sqlite3"} ${userdata}/$name.sqlite "VACUUM INTO '${dumps}/$name.sqlite'"
+        fi
+      done
     '';
   };
 

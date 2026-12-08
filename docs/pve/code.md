@@ -92,20 +92,23 @@ The backup takes `~/.t3` and the Claude and Codex folders, which hold the
 history and the session files that let an old thread carry on. `~/Projects`
 and `~/.t3/worktrees` stay out, because that work lives in git.
 
-T3's database is never copied live. Before each backup, `VACUUM INTO` writes
-a consistent copy to `/var/backup/vex-code/statev2.sqlite` from a single
-read, and that copy is what's kept. `.backup` would start over every time an
-agent wrote to the database, and here something always is.
+T3's databases are never copied live. There are two: `statev2.sqlite` holds
+the threads, and `todos.sqlite` holds the todo list. Before each backup,
+`VACUUM INTO` writes a consistent copy of each to `/var/backup/vex-code` from
+a single read, and those copies are what's kept. `.backup` would start over
+every time an agent wrote to the database, and here something always is.
 
-To restore, stop the server, put the folders back, and put the dump where
-the database lives:
+To restore, stop the server, put the folders back, and put each dump where
+its database lives:
 
 ```sh
 systemctl --user -M shane@ stop t3code
 restic-homelab restore latest --target /
-install -o shane -g users -m 0644 /var/backup/vex-code/statev2.sqlite \
-  /home/shane/.t3/userdata/statev2.sqlite
-rm -f /home/shane/.t3/userdata/statev2.sqlite-wal /home/shane/.t3/userdata/statev2.sqlite-shm
+for name in statev2 todos; do
+  install -o shane -g users -m 0644 /var/backup/vex-code/$name.sqlite \
+    /home/shane/.t3/userdata/$name.sqlite
+  rm -f /home/shane/.t3/userdata/$name.sqlite-wal /home/shane/.t3/userdata/$name.sqlite-shm
+done
 systemctl --user -M shane@ start t3code
 ```
 
