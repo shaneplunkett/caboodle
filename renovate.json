@@ -19,6 +19,10 @@
   "nix": {
     "enabled": true
   },
+  "terraform": {
+    "description": "HashiCorp asks for no automated upgrades of Terraform or its providers while it investigates the break-in at its CI (HCSEC-2026-64), so the providers and their lock file stay where they are until it closes that bulletin. docs/research/2026-12-10-hashicorp-ci-incident-hcsec-2026-64.md has the rest",
+    "enabled": false
+  },
   "customManagers": [
     {
       "customType": "regex",
