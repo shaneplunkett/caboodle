@@ -31,6 +31,13 @@
 
   environment.systemPackages = [ pkgs.cameractrls-gtk4 ];
 
+  services.pipewire.wireplumber.extraConfig."10-bluez"."monitor.bluez.properties"."bluez5.roles" = [
+    "a2dp_sink"
+    "a2dp_source"
+    "bap_sink"
+    "bap_source"
+  ];
+
   services.pipewire.extraConfig.pipewire."20-obs-virtual-mic" = {
     "context.modules" = [
       {
