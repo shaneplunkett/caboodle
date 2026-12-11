@@ -1,49 +1,61 @@
+# Throwaway: tests shaneplunkett/workflows at t3/secure-flake-pr-lookup.
 on:
   workflow_dispatch:
 
 concurrency:
-  group: ai-skills-update
+  group: test-flake-pr-outputs
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  update:
-    uses: shaneplunkett/workflows/.github/workflows/flake-update.yml@v4.0.0
+  full:
+    uses: shaneplunkett/workflows/.github/workflows/flake-update.yml@t3/secure-flake-pr-lookup
     with:
-      title: "flake.lock: update ai-skills"
-      only: ai-skills
-      branch: update/ai-skills
+      title: "test: flake-update outputs (throwaway, don't merge)"
+      branch: test/flake-pr-outputs-full
       reviewer: ""
     secrets:
       INPUTS_TOKEN: ${{ secrets.INPUTS_TOKEN }}
       APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
       APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
 
-  automerge:
-    needs: update
+  show-full:
+    needs: full
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app
-        with:
-          client-id: ${{ secrets.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-      - name: Merge the App's own pull request once the check passes
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          AUTHOR: app/${{ steps.app.outputs.app-slug }}
-        run: |
-          # --head also matches a fork's branch of the same name, so only a pull
-          # request from this repo that the App opened counts, at the commit seen here.
-          found="$(gh pr list --repo "$GITHUB_REPOSITORY" --head update/ai-skills --base main --state open \
-            --json number,headRefOid,isCrossRepository,author \
-            --jq '.[] | select((.isCrossRepository | not) and .author.login == env.AUTHOR) | "\(.number) \(.headRefOid)"')"
-          read -r number head <<< "$found"
-          if [ -n "$number" ]; then
-            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --rebase --match-head-commit "$head"
-          fi
+      - env:
+          NUMBER: ${{ needs.full.outputs.number }}
+          HEAD: ${{ needs.full.outputs.head }}
+        run: echo "full outputs number=[$NUMBER] head=[$HEAD]"
+
+  one:
+    uses: shaneplunkett/workflows/.github/workflows/flake-update.yml@t3/secure-flake-pr-lookup
+    with:
+      title: "test: flake-update outputs, one input (throwaway, don't merge)"
+      only: ai-skills
+      branch: test/flake-pr-outputs-one
+      reviewer: ""
+    secrets:
+      INPUTS_TOKEN: ${{ secrets.INPUTS_TOKEN }}
+      APP_CLIENT_ID: ${{ secrets.APP_CLIENT_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+
+  show-one:
+    needs: one
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NUMBER: ${{ needs.one.outputs.number }}
+          HEAD: ${{ needs.one.outputs.head }}
+        run: echo "one outputs number=[$NUMBER] head=[$HEAD]"
+
+  gated:
+    needs: one
+    if: needs.one.outputs.number != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "gated job ran"
