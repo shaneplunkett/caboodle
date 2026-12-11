@@ -31,7 +31,7 @@ in
   };
 
   virtualisation.oci-containers.containers.homeassistant = {
-    image = "ghcr.io/home-assistant/home-assistant:2026.12.0";
+    image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
     volumes = [
       "${dataDir}:/config"
       "${./dyson-fan-card.js}:/config/www/dyson-fan-card.js:ro"
