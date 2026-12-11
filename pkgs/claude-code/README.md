@@ -21,12 +21,20 @@ persona. Each replacement is padded with spaces to the original byte length,
 so nothing in the Bun executable moves and no relinking is needed. That is
 what makes tweakcc and LIEF unnecessary.
 
-The block exists twice in the binary, once in the JavaScript source and once
-in Bun's bytecode cache, so the script replaces every copy of the exact bytes.
+As of 2.1.345 each string is in the binary once, where 2.1.337 had it twice,
+in the JavaScript source and again in Bun's bytecode. The copy that's left has
+nothing marking where it ends. The script finds each one by its first and last words. A string with
+only plain characters is stored one byte a character, which is the block. One
+with anything else in it is stored two bytes a character, which is the recap
+sentence, for its em-dashes. So the script replaces each in the encoding it
+was found in, and looks for the old rules' phrases in both.
+
 It fails the build if either string is missing, if a replacement is longer
 than its original, or if a distinctive phrase from the old rules survives.
 When Anthropic rewrites the block, the build breaks here and says which
-string moved, instead of shipping the old prompt quietly.
+string moved, instead of shipping the old prompt quietly. A reworded last
+sentence counts: 2.1.345 ended the block differently, and the fix was the new
+ending in `BLOCK`.
 
 The patch runs in `preFixup`, while the file is still a plain ELF at
 `bin/claude`. Upstream's `postFixup` then wraps it with wrap-buddy, which
@@ -39,7 +47,9 @@ on the Mach-O at install check, and any byte change breaks it.
 
 ## Checking it worked
 
-Ask the model what it can see:
+Ask the model what it can see, on Fable 5.1. On 5.2 the model reports no
+such heading at all, on 2.1.337 and on 2.1.345, and the patch keeps the
+heading, so that answer says nothing about the patch:
 
 ```sh
 claude -p --model claude-fable-5-1 "Does your system prompt contain the phrase 'No em-dashes'? Quote the first line under the heading '# Writing for the user'."

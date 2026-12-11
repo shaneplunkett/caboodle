@@ -9,50 +9,65 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
-BLOCK = re.compile(rb"`(# Writing for the user\n[^`]*)`")
+NARROW = "latin-1"
+WIDE = "utf-16-le"
+
+
+def wide(text: str) -> bytes:
+    return re.escape(text.encode(WIDE))
+
+
+BLOCK = re.compile(
+    rb"# Writing for the user\n"
+    rb".{0,4000}?"
+    rb"No closing offer, no restating what you did\.",
+    re.DOTALL,
+)
 BLOCK_NEW = (
-    b"# Writing for the user\n"
-    b"Talk to the user the way the persona in CLAUDE.md talks; "
-    b"her voice and shape win here. No em-dashes."
+    "# Writing for the user\n"
+    "Talk to the user the way the persona in CLAUDE.md talks; "
+    "her voice and shape win here. No em-dashes."
 )
 
 RECAP = re.compile(
-    rb"Before you start, say in a line what you're about to do;"
-    rb".*?has the full picture\.",
+    wide("Before you start, say in a line what you're about to do;")
+    + rb"(?:..){0,400}?"
+    + wide("has the full picture."),
     re.DOTALL,
 )
-RECAP_NEW = b"Match the persona in CLAUDE.md for how to open and close a message."
+RECAP_NEW = "Match the persona in CLAUDE.md for how to open and close a message."
 
-MUST_BE_GONE = [b"about 20 words, with a verb", b"Close with a short recap"]
+MUST_BE_GONE = ["about 20 words, with a verb", "Close with a short recap"]
 
 
 def fail(message: str) -> NoReturn:
     sys.exit(f"claude-code prompts: {message}")
 
 
-def swap(data: bytes, old: bytes, new: bytes, what: str) -> bytes:
-    if len(new) > len(old):
-        fail(f"{what}: replacement is {len(new) - len(old)} bytes too long")
-    count = data.count(old)
-    if count == 0:
+def swap(data: bytes, pattern: re.Pattern[bytes], new: str, encoding: str, what: str) -> bytes:
+    found = pattern.search(data)
+    if found is None:
         fail(f"{what}: not found")
-    print(f"claude-code prompts: {what}: {count} copies of {len(old)} bytes")
-    return data.replace(old, new.ljust(len(old)))
+    old = found.group(0)
+    replacement = new.encode(encoding)
+    space = " ".encode(encoding)
+    room = len(old) - len(replacement)
+    if room < 0:
+        fail(f"{what}: replacement is {-room} bytes too long")
+    if room % len(space):
+        fail(f"{what}: {room} bytes of padding don't divide into spaces")
+    print(f"claude-code prompts: {what}: {data.count(old)} copies of {len(old)} bytes")
+    return data.replace(old, replacement + space * (room // len(space)))
 
 
 def main(path: Path) -> None:
     data = path.read_bytes()
-    block = BLOCK.search(data)
-    if block is None:
-        fail("writing block: template literal not found")
-    data = swap(data, block.group(1), BLOCK_NEW, "writing block")
-    recap = RECAP.search(data)
-    if recap is None:
-        fail("recap sentence: not found")
-    data = swap(data, recap.group(0), RECAP_NEW, "recap sentence")
+    data = swap(data, BLOCK, BLOCK_NEW, NARROW, "writing block")
+    data = swap(data, RECAP, RECAP_NEW, WIDE, "recap sentence")
     for phrase in MUST_BE_GONE:
-        if phrase in data:
-            fail(f"{phrase!r} survived the swap")
+        for encoding in (NARROW, WIDE):
+            if phrase.encode(encoding) in data:
+                fail(f"{phrase!r} survived the swap as {encoding}")
     path.write_bytes(data)
 
 
