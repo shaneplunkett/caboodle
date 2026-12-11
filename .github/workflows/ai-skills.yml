@@ -33,11 +33,17 @@ jobs:
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Merge the pull request once the check passes
+      - name: Merge the App's own pull request once the check passes
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          AUTHOR: app/${{ steps.app.outputs.app-slug }}
         run: |
-          number="$(gh pr list --repo "$GITHUB_REPOSITORY" --head update/ai-skills --state open --json number --jq '.[0].number // empty')"
+          # --head also matches a fork's branch of the same name, so only a pull
+          # request from this repo that the App opened counts, at the commit seen here.
+          found="$(gh pr list --repo "$GITHUB_REPOSITORY" --head update/ai-skills --base main --state open \
+            --json number,headRefOid,isCrossRepository,author \
+            --jq '.[] | select((.isCrossRepository | not) and .author.login == env.AUTHOR) | "\(.number) \(.headRefOid)"')"
+          read -r number head <<< "$found"
           if [ -n "$number" ]; then
-            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --rebase
+            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --rebase --match-head-commit "$head"
           fi
