@@ -46,10 +46,14 @@ section() {
     "$title" "$(wc -l <<<"$body")" "$fence" "$(capped <<<"$body")"
 }
 
+added_news() {
+  git diff --no-index --name-only --diff-filter=A "$1/modules/misc/news" "$2/modules/misc/news" 2>/dev/null |
+    { grep '\.nix$' || true; } | sort
+}
+
 home_manager_news() {
   local old="$1" new="$2" file condition
-  git diff --no-index --name-only --diff-filter=A "$old/modules/misc/news" "$new/modules/misc/news" 2>/dev/null |
-    { grep '\.nix$' || true; } | sort | while read -r file; do
+  added_news "$old" "$new" | while read -r file; do
     condition="$(sed -n 's/^ *condition = \(.*\);$/\1/p' "$file")"
     printf '## %s' "${file#"$new/modules/misc/news/"}"
     if [ -n "$condition" ] && [ "$condition" != true ]; then printf ' (only when %s)' "$condition"; fi
