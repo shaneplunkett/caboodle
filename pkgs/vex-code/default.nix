@@ -24,6 +24,13 @@ let
     }
     .${stdenv.hostPlatform.parsed.cpu.name};
 
+  linuxPrebuilds = [
+    "*/node-pty/prebuilds/linux-${nodeArch}/pty.node"
+    "*/@koromix/koffi-linux-${nodeArch}/linux_${nodeArch}/koffi.node"
+    "*/onnxruntime-node/bin/napi-v6/linux/${nodeArch}/*"
+    "*/@transcribe-cpp/linux-${nodeArch}-*/*.so"
+  ];
+
   # nixpkgs' resource-monitor sidecar derives its sourceRoot from src.name.
   # Flake-input source trees carry no name attribute, so pin the "source"
   # unpack dir name stdenv produces for a /nix/store/*-source directory.
@@ -93,6 +100,7 @@ let
         ./patches/catppuccin-code-theme.patch
         ./patches/markdown-italics-primary.patch
         ./patches/body-text-follows-theme.patch
+        ./patches/lockfile-undici-specifier.patch
       ];
 
       nativeBuildInputs =
@@ -116,8 +124,9 @@ let
           src
           pnpmWorkspaces
           ;
+        patches = [ ./patches/lockfile-undici-specifier.patch ];
         fetcherVersion = 5;
-        hash = "sha256-OOWOuXgI5fEcdAF+SjJnJW5waKB9vMxHHYk1JtesL1o=";
+        hash = "sha256-BOXiyB77KQ1Yp7/v5T50ptvXt66pxukpJD49RAS7X/k=";
       };
 
       postPatch = ''
@@ -159,27 +168,23 @@ let
       postFixup =
         (previousAttrs.postFixup or "")
         + lib.optionalString stdenv.hostPlatform.isLinux ''
-          # node-pty 1.2 ships a generic Linux prebuild rather than compiling
-          # it in this derivation, so it has no Nix RUNPATH for libstdc++.
-          # Patch only the binary selected by this host; the pnpm tree also
-          # contains unused foreign-platform prebuilds.
-          mapfile -d "" -t pty_modules < <(
-            find "$out/libexec/t3code" \
-              -path "*/node-pty/prebuilds/linux-${nodeArch}/pty.node" \
-              -print0
-          )
-          if [ "''${#pty_modules[@]}" -eq 0 ]; then
-            echo "node-pty Linux ${nodeArch} prebuild not found" >&2
-            exit 1
-          fi
-          for pty_module in "''${pty_modules[@]}"; do
-            chmod u+w "$pty_module"
-            patchelf --set-rpath ${
-              lib.makeLibraryPath [
-                stdenv.cc.cc.lib
-                stdenv.cc.libc
-              ]
-            } "$pty_module"
+          for prebuild in ${lib.escapeShellArgs linuxPrebuilds}; do
+            mapfile -d "" -t libraries < <(
+              find "$out/libexec/t3code" -type f -path "$prebuild" -print0
+            )
+            if [ "''${#libraries[@]}" -eq 0 ]; then
+              echo "no Linux ${nodeArch} prebuild matches $prebuild" >&2
+              exit 1
+            fi
+            for library in "''${libraries[@]}"; do
+              chmod u+w "$library"
+              patchelf --add-rpath ${
+                lib.makeLibraryPath [
+                  stdenv.cc.cc.lib
+                  stdenv.cc.libc
+                ]
+              } "$library"
+            done
           done
         ''
         + ''
