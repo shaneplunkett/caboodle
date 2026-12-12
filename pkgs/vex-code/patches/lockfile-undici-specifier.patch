@@ -1,0 +1,17 @@
+Upstream writes its lockfile with pnpm 12.26.0, which records undici's
+"undici@^8" override as the version it resolves to. nixpkgs' pnpm 12.9.0 expects
+the "catalog:" specifier from package.json there and refuses the frozen
+lockfile. Both resolve to undici 8.12.4. Drop this once nixpkgs' pnpm accepts
+the lockfile as it is.
+
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -1255,7 +1255,7 @@
+         specifier: 0.6.0
+         version: 0.6.0
+       undici:
+-        specifier: 8.12.4
++        specifier: 'catalog:'
+         version: 8.12.4
+       yaml:
+         specifier: ^2.9.0
