@@ -11,7 +11,7 @@ anyone in the `paperless_admins` group signs in as a superuser. That group
 is checked on every sign-in, so leaving it takes the admin away next time.
 
 If Pocket ID is down or the group goes missing, make a local superuser on the
-host with `paperless-manage createsuperuser` and sign in at `/admin/`.
+host with `sudo paperless-manage createsuperuser` and sign in at `/admin/`.
 
 Phone apps sign in with an API token from My Profile in the web UI.
 
@@ -136,7 +136,7 @@ which holds the originals, the archived copies and a manifest of everything
 in the database. The exporter stops Paperless while it runs.
 
 To restore, rebuild the host, `restic-homelab restore` `/var/lib/paperless/export`,
-and run `paperless-manage document_importer /var/lib/paperless/export` on the
+and run `sudo paperless-manage document_importer /var/lib/paperless/export` on the
 empty install.
 
 ## Updates

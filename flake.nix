@@ -13,7 +13,6 @@
       url = "github:stepbrobd/colmena";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.stable.follows = "nixpkgs";
-      inputs.nix-github-actions.follows = "";
     };
     agenix = {
       url = "github:ryantm/agenix";
