@@ -30,6 +30,20 @@ in
   (final: prev: mkProjectPackages prev.stdenv.hostPlatform.system final)
   (final: prev: {
     sesh = prev.sesh.override { buildGo127Module = final.buildGo126Module; };
+    rbw = prev.rbw.overrideAttrs (
+      finalAttrs: old: {
+        version = "1.15.0";
+        src = final.fetchzip {
+          url = "https://git.tozt.net/rbw/snapshot/rbw-${finalAttrs.version}.tar.gz";
+          hash = "sha256-N/s1flB+s2HwEeLsf7YlJG+5TJgP8Wu7PHNPWmVfpIo=";
+        };
+        cargoHash = "sha256-N4IxnAXDvD+vp3LUB9CKYM+1C5i1Flihk+Pfb2c5IWY=";
+        meta = old.meta // {
+          homepage = "https://crates.io/crates/rbw";
+          changelog = "https://git.tozt.net/rbw/plain/CHANGELOG.md?id=${finalAttrs.version}";
+        };
+      }
+    );
     ukmm =
       if prev.ukmm ? postPatch then
         prev.ukmm
