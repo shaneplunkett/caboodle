@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   update:
-    uses: shaneplunkett/workflows/.github/workflows/flake-update.yml@v4.0.0
+    uses: shaneplunkett/workflows/.github/workflows/flake-update.yml@v4.1.0
     with:
       title: "flake.lock: update ai-skills"
       only: ai-skills
@@ -23,6 +23,7 @@ jobs:
 
   automerge:
     needs: update
+    if: needs.update.outputs.number != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,17 +34,11 @@ jobs:
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Merge the App's own pull request once the check passes
+      - name: Merge the pull request the update made once the check passes
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          AUTHOR: app/${{ steps.app.outputs.app-slug }}
-        run: |
-          # --head also matches a fork's branch of the same name, so only a pull
-          # request from this repo that the App opened counts, at the commit seen here.
-          found="$(gh pr list --repo "$GITHUB_REPOSITORY" --head update/ai-skills --base main --state open \
-            --json number,headRefOid,isCrossRepository,author \
-            --jq '.[] | select((.isCrossRepository | not) and .author.login == env.AUTHOR) | "\(.number) \(.headRefOid)"')"
-          read -r number head <<< "$found"
-          if [ -n "$number" ]; then
-            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --rebase --match-head-commit "$head"
-          fi
+          NUMBER: ${{ needs.update.outputs.number }}
+          HEAD: ${{ needs.update.outputs.head }}
+        # The update names its own pull request and the commit it pushed, so
+        # nothing is looked up by branch name, which a fork can share.
+        run: gh pr merge "$NUMBER" --repo "$GITHUB_REPOSITORY" --auto --rebase --match-head-commit "$HEAD"

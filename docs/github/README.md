@@ -40,9 +40,10 @@ when asked, usually after it has landed.
 `ai-skills` doesn't wait for Saturday. Each push to its `main` dispatches
 `.github/workflows/ai-skills.yml` here as the App, which bumps only that
 input on `update/ai-skills`, opens the pull request as the App and turns on
-auto-merge. Auto-merge only goes on a pull request from this repo that the
-App opened, at the commit the job saw, because a fork can name its branch
-`update/ai-skills` too and `main` asks for no review. The review happened in
+auto-merge. Auto-merge only goes on the pull request that run opened or
+refreshed, at the commit it pushed: the update hands both to the merge job,
+so nothing is looked up by branch name. A fork can name its branch
+`update/ai-skills` too, and `main` asks for no review. The review happened in
 `ai-skills`, so a bad skill is fixed by reverting it there, and the next
 push carries the revert over. The dispatching workflow lives in the
 `ai-skills` repo and needs the App's `APP_CLIENT_ID` and `APP_PRIVATE_KEY`
