@@ -272,6 +272,11 @@ issue. Which step failed says what state things are in:
   `scripts/terraform.sh apply` from the desktop plans again from there. A
   `terraform-guard` line means the job stopped before applying anything, and
   [Terraform](#terraform) has the way out.
+- **Terraform's init.** When init fails three times, as it does while Terraform
+  Cloud is down, every deploy fails the same way whatever its commit changed. Those
+  runs share one issue, called `Deploys can't start Terraform`, and the bridge files
+  nothing more while it's open. Each run is still red. Close the issue once init
+  works again, because an open one keeps the next outage quiet too.
 
 A job that hits its timeout or gets cancelled before the apply never applies. One
 cancelled during the apply stops wherever it was, which can leave some guests

@@ -12,6 +12,11 @@
 # the issue is open. There's no endsAt and nothing ever posts a resolve, so the
 # issue stays open until Shane closes it.
 #
+# Terraform that can't init is the exception. scripts/terraform.sh says so in its
+# last line, and the cause is the backend or the config, not the commit, so every
+# deploy fails the same way until it's fixed. Those runs share one fingerprint,
+# and the bridge files nothing more while that issue is open.
+#
 # startsAt is the commit's time, because the bridge folds it into the id it uses to
 # recover an issue whose attach failed. A clock time would change on a re-run, the
 # bridge wouldn't find that issue, and it would file a twin. A re-run checks out the
@@ -55,12 +60,25 @@ if [ $# -gt 0 ]; then
   )"
 fi
 
+short="$(printf '%.7s' "$GITHUB_SHA")"
+summary="Deploy of $short failed"
+fingerprint="deploy-$GITHUB_RUN_ID"
+shared=""
+if [ "$failed" = terraform-apply ] && grep -qs '^terraform: init failed three times' "$RUNNER_TEMP/terraform-apply.log"; then
+  summary="Deploys can't start Terraform"
+  fingerprint="deploy-terraform-init"
+  shared=" Nothing was planned or applied. While this is open, later deploys that fail the same way add nothing here."
+fi
+
 repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
 started="$(TZ=UTC git log -1 --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd)"
 
 payload="$(
   jq -n \
-    --arg short "$(printf '%.7s' "$GITHUB_SHA")" \
+    --arg short "$short" \
+    --arg summary "$summary" \
+    --arg fingerprint "$fingerprint" \
+    --arg shared "$shared" \
     --arg commit "$repo_url/commit/$GITHUB_SHA" \
     --arg run "$repo_url/actions/runs/$GITHUB_RUN_ID" \
     --arg run_id "$GITHUB_RUN_ID" \
@@ -79,13 +97,13 @@ payload="$(
         status: "firing",
         labels: {alertname: "DeployFailed", severity: "critical", host: $host},
         annotations: {
-          summary: "Deploy of \($short) failed",
-          condition: "Commit [\($short)](\($commit)) failed to deploy, in step `\($steps)`, on `\($host)`. [Read the run](\($run)).",
+          summary: $summary,
+          condition: "Commit [\($short)](\($commit)) failed to deploy, in step `\($steps)`, on `\($host)`. [Read the run](\($run)).\($shared)",
           description: (if $tail == "" then "" else "Last lines of the \($read_step) step:\n\n```\n\($tail)\n```" end),
           check: "gh run view \($run_id) --repo \($repo) --log-failed"
         },
         startsAt: $started,
-        fingerprint: "deploy-\($run_id)"
+        fingerprint: $fingerprint
       }]
     }'
 )"
