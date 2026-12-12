@@ -53,7 +53,7 @@
     llm-agents.url = "github:numtide/llm-agents.nix/2bc8d3a15ef31587a65e7e3804a087eac103b169";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
-      url = "github:homebrew/homebrew-core/f52c33128478f6bc223127bf2439f233c540cdc5";
+      url = "github:homebrew/homebrew-core/dd1d214493cdfe5f0d437697f31f0afae6fea9b8";
       flake = false;
     };
     homebrew-cask = {
