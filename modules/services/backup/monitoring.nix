@@ -165,10 +165,11 @@ in
               {
                 alert = "StorageBoxUsageStale";
                 expr = ''time() - node_textfile_mtime_seconds{file=~".*storagebox.prom"} > 3 * 3600'';
+                for = "15m";
                 labels.severity = "warning";
                 annotations = {
                   summary = "Storage Box usage hasn't updated from Hetzner's API in over 3 hours";
-                  condition = "Usage file older than 3h";
+                  condition = "Usage file older than 3h for 15m";
                   description = "The hourly job on monitoring that asks Hetzner how full the box is has stopped working, so `StorageBoxFilling` is reading an old number and can't warn you. Backups aren't affected. Look for curl's error in the check's output: a 401 or 403 means the `hetzner-api-token` secret needs replacing, and a 5xx or a timeout is Hetzner's end and usually passes.";
                   check = "ssh root@monitoring journalctl -u storagebox-usage -n 20";
                   dashboard = links.backups;
