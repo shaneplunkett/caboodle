@@ -188,6 +188,39 @@ else
   ok "very long lines are cut"
 fi
 
+init_failed() {
+  cat >"$work/temp/terraform-apply.log" <<'LOG'
+Error: Failed to request discovery document: GET https://app.terraform.io/.well-known/terraform.json giving up after 4 attempt(s)
+terraform: init failed three times, so nothing was planned
+LOG
+}
+
+fresh_logs
+init_failed
+report '{"apply":{"outcome":"success"},"terraform-apply":{"outcome":"failure"}}'
+check "Terraform that can't init has one fingerprint for every run" "$(field fingerprint)" deploy-terraform-init
+check "and a title that names no commit" "$(field 'annotations.summary')" "Deploys can't start Terraform"
+case "$(field 'annotations.condition')" in
+  *"[cd0a11f]"*"actions/runs/41635043424"*) ok "and still links the commit and run that filed it" ;;
+  *) not_ok "condition is $(field 'annotations.condition')" ;;
+esac
+case "$(field 'annotations.description')" in
+  *"discovery document"*) ok "and carries init's last lines" ;;
+  *) not_ok "description is $(field 'annotations.description')" ;;
+esac
+
+fresh_logs
+echo "Error: Provider produced inconsistent result after apply" >"$work/temp/terraform-apply.log"
+report '{"terraform-apply":{"outcome":"failure"}}'
+check "any other Terraform failure keeps an issue of its own" "$(field fingerprint)" deploy-41635043424
+check "under the commit's title" "$(field 'annotations.summary')" "Deploy of cd0a11f failed"
+
+fresh_logs
+init_failed
+echo "ERROR Failed to deploy to rss - Last 20 lines of logs:" >"$work/temp/apply.log"
+report '{"apply":{"outcome":"failure"},"terraform-apply":{"outcome":"failure"}}'
+check "a failed apply beside it keeps an issue of its own" "$(field fingerprint)" deploy-41635043424
+
 fresh_logs
 if FAKE_CURL_EXIT=22 report "$failed_steps" 2>/dev/null; then
   not_ok "a post that fails should fail the step"
