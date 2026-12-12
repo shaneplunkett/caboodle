@@ -230,6 +230,13 @@ instead, and the rest stays settable in the emulator's menus.
   through `final.stdenv` recurses.
 - `sesh` builds with Go 1.26. Its build runs mockery, and mockery 3.8.0
   can't read Go 1.27's export data.
+- `rbw` is held at doy's 1.15.0, the last release from its author. On 1 Dec
+  2026 nixpkgs moved the package to `TimotheFCN/rbw-ng`, a fork then nine
+  days old with one maintainer, because doy's had gone a year without a
+  release (`doy/rbw#338`, nixpkgs `#594969`). It holds the vault's keys, so
+  it stays on the code it was until the fork has a track record or doy names
+  a successor. Dropping the override in `pkgs/overlays.nix` takes nixpkgs'
+  again.
 - The download tuning in `nix-settings.nix` keeps a full flake update from
   turning into a machine-wide resource spike.
 - The login shell stays bash on Linux and zsh on macOS, so agents and
