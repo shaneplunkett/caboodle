@@ -1,6 +1,9 @@
 { config, ... }:
 {
-  imports = [ ./node.nix ];
+  imports = [
+    ./mini.nix
+    ./node.nix
+  ];
 
   homelab.routes.prometheus = config.services.prometheus.port;
 
