@@ -9,8 +9,11 @@ the `vex` CLI) and its PostgreSQL. Its size is `homelab.guest` in
 
 The brain isn't packaged for Nix. Its source is the `vex-brain` flake input,
 the private repo on GitHub, and the service runs it from the store as an
-ordinary Python app in a uv venv. The prebuilt manylinux wheels work on NixOS
-as they are, so it needs no nix-ld.
+ordinary Python app in a uv venv. The swarm checks graph claims against
+the original evidence using a local model from the same flake input.
+The inference wheel needs the C++ runtime in the service environment.
+Verify inference with a non-empty dry run of the first approved batch
+before import. A health check cannot exercise it.
 
 ## Deploying a new version
 

@@ -112,6 +112,8 @@ in
       VEX_BRAIN_HOST = "127.0.0.1";
       VEX_BRAIN_PORT = "8000";
       VEX_BRAIN_PIPELINE_MODE = "agent";
+      VEX_BRAIN_SWARM_MODEL_DIR = "${vex-brain.packages.${pkgs.stdenv.hostPlatform.system}.swarm-model}";
+      LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib ];
       VEX_BRAIN_LOG_LEVEL = "INFO";
       PYTHONDONTWRITEBYTECODE = "1";
       PYTHONUNBUFFERED = "1";
