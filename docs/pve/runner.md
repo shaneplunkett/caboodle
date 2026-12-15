@@ -268,12 +268,13 @@ issue. Which step failed says what state things are in:
   so a hand-switched host can switch to a closure whose guests didn't all land.
 - **Terraform.** The apply was attempted first, and may itself have failed, so
   read its result before Terraform's. The log shows how far the plan or apply
-  got, and Terraform Cloud keeps whatever it finished, so re-running the job or
+  got, and the state in R2 has whatever it finished, so re-running the job or
   `scripts/terraform.sh apply` from the desktop plans again from there. A
   `terraform-guard` line means the job stopped before applying anything, and
   [Terraform](#terraform) has the way out.
-- **Terraform's init.** When init fails three times, as it does while Terraform
-  Cloud is down, every deploy fails the same way whatever its commit changed. Those
+- **Terraform's init.** When init fails three times, as it does while R2 or
+  Terraform's provider registry is down, every deploy fails the same way whatever
+  its commit changed. Those
   runs share one issue, called `Deploys can't start Terraform`, and the bridge files
   nothing more while it's open. Each run is still red. Close the issue once init
   works again, because an open one keeps the next outage quiet too.
@@ -380,10 +381,18 @@ disk. It stays out of a failed build and a cancelled job.
   `sensitive` attribute as `(sensitive value)`, and the tokens, tunnel secrets
   and passwords are all marked. A new variable or output holding a secret needs
   `sensitive = true`, or the next merge publishes it.
-- **The lock.** Terraform Cloud holds the state and its lock, so the desktop and
-  the runner can't corrupt each other. `-lock-timeout=10m` is how long a command
-  waits to get the lock, so either one waits ten minutes for the other, then fails.
-  It doesn't clear anything.
+- **The state.** It's one object, `homelab.tfstate`, in the `terraform-state` R2
+  bucket that `terraform/cloudflare-r2.tf` makes. `scripts/terraform.sh` signs in
+  to R2 with the Cloudflare token the provider uses, so a new token needs nothing
+  changed here. R2 keeps no versions, so that object is the only copy, and a state
+  written wrong stays wrong. `terraform state pull` prints it, for a copy before
+  anything risky. Terraform manages the bucket its own state is in, and R2
+  refuses to delete a bucket that holds anything.
+- **The lock.** It's a second object beside the state, `homelab.tfstate.tflock`,
+  and R2 lets only one writer create it, so the desktop and the runner can't
+  corrupt each other. `-lock-timeout=10m` is how long a command waits to get the
+  lock, so either one waits ten minutes for the other, then fails. It doesn't
+  clear anything.
 - **The runner's own guest.** Terraform manages the container the job runs in, so
   an apply that changes it can kill the job halfway and leave the lock held. Before
   the job applies, `scripts/terraform.sh` passes the saved plan through
@@ -398,21 +407,13 @@ disk. It stays out of a failed build and a cancelled job.
   `scripts/terraform.sh apply` from a checkout of `main` while the runner is idle,
   then re-run the job, whose plan now finds nothing to do. Applying from the desktop
   before merging saves the red cross.
-- **A lock left behind.** A job killed during an apply can leave the lock held, and
-  no timeout clears that. Every plan after it waits its ten minutes and fails,
-  printing the lock ID. On Terraform Cloud that ID is the same whoever holds the
-  lock, so first check that nothing is really applying. Then, from the repo on the
-  desktop in `nix develop .#full`, with the ID from the error. `force-unlock`
-  wants an initialised backend, which the dev shell doesn't give a fresh
-  checkout, so run `init` first with the same token. Terraform Cloud only lets a
-  workspace admin force the lock off, so a token that can apply may still be
-  refused here; if it is, the workspace's page in Terraform Cloud has the same
-  button.
+- **A lock left behind.** A job killed during an apply leaves the lock object in
+  the bucket, and no timeout clears that. Every plan after it waits its ten minutes
+  and fails, printing the lock ID. First check that nothing is really applying.
+  Then, from the repo on the desktop, with the ID from the error:
 
   ```sh
-  export TF_TOKEN_app_terraform_io="$(cd modules/agenix && agenix -d terraform-cloud-token.age)"
-  terraform -chdir=terraform init -input=false
-  terraform -chdir=terraform force-unlock '<lock ID>'
+  scripts/terraform.sh unlock '<lock ID>'
   ```
 
 - **What a plan costs.** Each one evaluates `.#network`, about 2 GB for a few
