@@ -31,11 +31,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796698411,
-        "narHash": "sha256-95DLMVb/3NqVx8wNKIqYJzi0YjaM40p+zrVZXLsjjq8=",
+        "lastModified": 1797310490,
+        "narHash": "sha256-4S+UvM1AKXPZgFnMH/xgshbianKQIEKlb9nGb5F6AAw=",
         "owner": "shaneplunkett",
         "repo": "ai-skills",
-        "rev": "ae656f08f9284f994fca071704e1dc3643d490d0",
+        "rev": "ff09838efe772079c496f71529a26150dc64ed39",
         "type": "github"
       },
       "original": {
