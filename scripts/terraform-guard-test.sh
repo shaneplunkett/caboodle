@@ -122,8 +122,13 @@ cat >"$work/stubs/agenix" <<'STUB'
 #!/bin/sh
 echo stub-secret
 STUB
-chmod +x "$work/stubs/terraform" "$work/stubs/agenix"
-for name in cloud-token hcloud-token cloudflare-token access-emails unifi-token incus-key; do
+cat >"$work/stubs/curl" <<'STUB'
+#!/bin/sh
+cat >/dev/null
+echo '{"result":{"id":"stub-token-id"}}'
+STUB
+chmod +x "$work/stubs/terraform" "$work/stubs/agenix" "$work/stubs/curl"
+for name in hcloud-token cloudflare-token access-emails unifi-token incus-key; do
   echo stub-secret >"$work/secrets/terraform-$name"
 done
 plan "$(change "$runner" '["delete","create"]')" >"$work/replace.json"

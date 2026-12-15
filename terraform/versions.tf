@@ -1,11 +1,18 @@
 terraform {
   required_version = ">=1.5.0"
-  cloud {
-
-    organization = "metrokitten"
-
-    workspaces {
-      name = "homelab"
+  backend "s3" {
+    bucket                      = "terraform-state"
+    key                         = "homelab.tfstate"
+    region                      = "auto"
+    use_lockfile                = true
+    use_path_style              = true
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    skip_s3_checksum            = true
+    endpoints = {
+      s3 = "https://7d4e6e95bf7ff3d09d92e7903193826b.r2.cloudflarestorage.com"
     }
   }
   required_providers {
