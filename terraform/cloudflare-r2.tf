@@ -12,6 +12,13 @@ resource "cloudflare_r2_bucket" "backup" {
   storage_class = "Standard"
 }
 
+resource "cloudflare_r2_bucket" "state" {
+  account_id    = var.cloudflare_account_id
+  name          = "terraform-state"
+  location      = "oc"
+  storage_class = "Standard"
+}
+
 resource "cloudflare_account_token" "backup" {
   for_each   = local.backup_hosts
   account_id = var.cloudflare_account_id
