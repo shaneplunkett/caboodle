@@ -442,7 +442,7 @@ disk. It stays out of a failed build and a cancelled job.
   `homelab.deployedByRunner` from a host's tags, and `modules/guest.nix` only
   authorises the key where that's true, so PVE, Cube, the workstations and the
   Macs never see it.
-- **The Terraform secrets.** The six `terraform-*` files in `/run/agenix` belong
+- **The Terraform secrets.** The five `terraform-*` files in `/run/agenix` belong
   to the job's user, who only reads them. The job sets `TERRAFORM_SECRETS_DIR`, and
   `scripts/terraform.sh` reads the files instead of calling agenix, which would need
   Shane's key. A job can read them, like the SSH key, and the Cloudflare token can
