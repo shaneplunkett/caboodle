@@ -687,11 +687,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797402593,
-        "narHash": "sha256-X7a6LkOU4pYniET379If/9MwowiyoT5FmhVdWVrqsFQ=",
+        "lastModified": 1797403250,
+        "narHash": "sha256-NqPIqPJbSG5U5bekpQKvPvFe+SKevh8DeA0EwmInZSI=",
         "owner": "shaneplunkett",
         "repo": "vex-brain",
-        "rev": "8d257db53e426dfaabc7d100ef6bb923cfee6560",
+        "rev": "b63351b67b5c5650f5ff215934bb16582175b892",
         "type": "github"
       },
       "original": {
