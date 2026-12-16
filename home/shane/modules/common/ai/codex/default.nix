@@ -37,16 +37,9 @@ let
       };
     };
 
-    plugins = {
-      "chrome@openai-bundled".enabled = false;
-      "documents@openai-primary-runtime".enabled = false;
-      "pdf@openai-primary-runtime".enabled = false;
-      "presentations@openai-primary-runtime".enabled = false;
-      "sites@openai-bundled".enabled = false;
-      "spreadsheets@openai-primary-runtime".enabled = false;
-      "template-creator@openai-primary-runtime".enabled = false;
-      "visualize@openai-bundled".enabled = false;
-    };
+    plugins = lib.genAttrs config.vex.ai.codex.disabledPlugins (_: {
+      enabled = false;
+    });
 
     skills.config =
       map
@@ -223,8 +216,23 @@ in
     description = "Home-relative Codex config directory.";
   };
 
+  options.vex.ai.codex.disabledPlugins = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    description = "Codex plugins to disable on this host.";
+  };
+
   config = {
     vex.ai.codex.configDir = codexConfigDir;
+    vex.ai.codex.disabledPlugins = [
+      "chrome@openai-bundled"
+      "documents@openai-primary-runtime"
+      "pdf@openai-primary-runtime"
+      "presentations@openai-primary-runtime"
+      "sites@openai-bundled"
+      "spreadsheets@openai-primary-runtime"
+      "template-creator@openai-primary-runtime"
+      "visualize@openai-bundled"
+    ];
 
     home = {
       file =
