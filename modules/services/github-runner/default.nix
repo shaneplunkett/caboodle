@@ -23,7 +23,6 @@ let
   gib = n: n * 1024 * 1024 * 1024;
 
   terraformSecrets = [
-    "terraform-cloud-token"
     "terraform-hcloud-token"
     "terraform-cloudflare-token"
     "terraform-access-emails"

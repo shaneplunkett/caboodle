@@ -190,7 +190,7 @@ fi
 
 init_failed() {
   cat >"$work/temp/terraform-apply.log" <<'LOG'
-Error: Failed to request discovery document: GET https://app.terraform.io/.well-known/terraform.json giving up after 4 attempt(s)
+Error: Failed to get existing workspaces: Unable to list objects in S3 bucket "terraform-state" with prefix "env:/": operation error S3: ListObjectsV2, exceeded maximum number of attempts, 5, https response error StatusCode: 0, RequestID: , HostID: , request send failed, Get "https://7d4e6e95bf7ff3d09d92e7903193826b.r2.cloudflarestorage.com/terraform-state?list-type=2&max-keys=1000&prefix=env%3A%2F": dial tcp: connect: connection refused
 terraform: init failed three times, so nothing was planned
 LOG
 }
@@ -205,7 +205,7 @@ case "$(field 'annotations.condition')" in
   *) not_ok "condition is $(field 'annotations.condition')" ;;
 esac
 case "$(field 'annotations.description')" in
-  *"discovery document"*) ok "and carries init's last lines" ;;
+  *"Unable to list objects"*) ok "and carries init's last lines" ;;
   *) not_ok "description is $(field 'annotations.description')" ;;
 esac
 

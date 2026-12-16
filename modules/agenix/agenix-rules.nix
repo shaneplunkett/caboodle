@@ -220,10 +220,6 @@ in
   "runner-ssh-host-key.age".publicKeys = [
     shane
   ];
-  "terraform-cloud-token.age".publicKeys = [
-    shane
-    runner
-  ];
   "terraform-hcloud-token.age".publicKeys = [
     shane
     runner
