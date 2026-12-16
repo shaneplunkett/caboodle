@@ -11,4 +11,5 @@ _: {
   };
 
   programs.home-manager.enable = true;
+  vex.ai.codex.disabledPlugins = [ "unified-computer-use@openai-bundled" ];
 }
