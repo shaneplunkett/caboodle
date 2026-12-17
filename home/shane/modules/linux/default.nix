@@ -20,6 +20,7 @@
     ./taildrop.nix
     ./screen-share.nix
     ./opendeck.nix
+    ./wispr-flow.nix
   ]
 
   ++ lib.optionals (shell == "noctalia") [

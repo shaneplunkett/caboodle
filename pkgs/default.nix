@@ -36,4 +36,5 @@ in
   paper-desktop = pkgs.callPackage ./paper-desktop { };
   bambu-studio-bin = pkgs.callPackage ./bambu-studio-bin { };
   waydroid-houdini = pkgs.callPackage ./waydroid-houdini { };
+  wispr-flow = pkgs.callPackage ./wispr-flow { };
 }

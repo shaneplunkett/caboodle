@@ -210,6 +210,17 @@ Deck; see [docs/workstation](../workstation/README.md#emulation). Here,
   servers. Agents reach Paper through its remote MCP server in T3's list,
   not through the app, so it doesn't need to be open for them.
   Bump it with `nix run .#nixosConfigurations.desktop.pkgs.paper-desktop.updateScript`.
+- Wispr Flow is Wispr's own AppImage, wrapped rather than installed by
+  their script. Its updater only replaces
+  `~/.local/share/wispr-flow/WisprFlow.AppImage`, so the wrapped copy stays
+  on the pinned version. Bump it with
+  `nix run .#nixosConfigurations.desktop.pkgs.wispr-flow.updateScript`, which
+  refuses a release feed that Wispr's release key didn't sign. Flow's
+  shortcut picker can't see mouse buttons on Hyprland, so holding the back
+  button (`mouse:275`) calls its D-Bus `Start` and `Stop` instead. Its status
+  window is transparent, and Hyprland's border, blur and shadow would turn
+  it into a blank panel, so the module turns those off for it. Flow runs on
+  XWayland, and `force_zero_scaling` may draw it at 1x on the 1.5x screen.
 - `gvfs` uses the plain package. COSMIC Files mounts drives and network
   shares through GIO, and the module's default is GNOME's build with
   online accounts, which it doesn't need.
