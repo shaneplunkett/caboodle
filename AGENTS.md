@@ -9,9 +9,9 @@ and the Mac mini. Read `README.md` for how it fits together.
 - **Build:** to check a change, build on `code`, the guest the threads run
   on, and only through `scripts/quietly.sh`: `scripts/quietly.sh colmena
   build --on <host>`. The wrapper runs one at a time, at idle priority,
-  capped at 20 GB, so builds queue behind each other and leave the guest's
-  32 GB to the agents working beside them, and a hook blocks the bare
-  commands. A whole-hive evaluation is about 15 GB and a few minutes, so
+  capped at 20 GB, so builds queue behind each other and leave room for
+  the agents working beside them. A hook blocks the bare commands.
+  A whole-hive evaluation is about 15 GB and a few minutes, so
   build the host you changed, not the hive. The local gate is
   `scripts/check.sh`. Flakes ignore untracked files, so `git add` new files
   first. Nix code reads for itself, with no comments.
