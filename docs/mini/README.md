@@ -81,6 +81,23 @@ compressed. `modules/services/prometheus/memory.nix` holds both versions.
 Free memory alone means nothing on a Mac, because macOS fills spare memory
 with file cache on purpose. The disk alert works as on the other servers.
 
+## When syspolicyd gets stuck
+
+`syspolicyd` is the macOS service that approves programs before they run. On
+13 December 2026 it got stuck using two cores, and nobody noticed for two days.
+SSH and the apps already running were fine, but Nix's `bash` died with `library
+load mig callout failed`, `sudo` hung, the Mac build lost its runner and the
+login screen never got past the spinner. What set it off isn't known.
+
+Restarting the mini fixes it. With `sudo` and the login screen both stuck, that
+means holding the power button. Auto-login brings T3 Code and BlueBubbles back.
+Don't deploy until `ssh mini 'sudo -n true && nix --version'` answers, since a
+switch could stop halfway.
+
+`MiniStuckBusy` watches for it. It counts busy cores, because two stuck cores
+are only 18% of the mini's twelve and no percentage worth alerting on would
+catch that.
+
 ## Screen Sharing
 
 The mini usually has no screen or keyboard of its own, so Screen Sharing is on.

@@ -41,7 +41,7 @@ Something on the LAN with a reserved address that isn't a host, like the gateway
 ## Monitoring
 
 **Alert**:
-A Prometheus rule firing on the monitoring host, for something that loses data quietly: a disk filling, a drive failing SMART, a backup going stale.
+A Prometheus rule firing on the monitoring host, for something that loses data quietly: a disk filling, a drive failing SMART, a backup going stale. The one exception is a process stuck busy on the mini.
 _Avoid_: alarm, notification
 
 **Bridge**:

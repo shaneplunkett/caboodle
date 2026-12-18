@@ -153,8 +153,10 @@ Prometheus, Alertmanager, Loki and Grafana run on the monitoring host. Every
 NixOS host ships its journal to Loki, and every host is scraped unless it
 turns `homelab.monitoring` off, as the desktop does. Alert rules
 live next to the service they watch, and they only cover what loses data
-quietly: disks filling, SMART, and backups failing or going stale. Anything
-else, look in Grafana. Everything routes through Alertmanager to a small bridge
+quietly: disks filling, SMART, and backups failing or going stale. The one
+exception is `MiniStuckBusy`, because a stuck process on the mini breaks its
+deploys and logins without anything else saying so. Anything else, look in
+Grafana. Everything routes through Alertmanager to a small bridge
 on the monitoring host, which files each alert as its own Linear issue in
 Engineering's Triage, assigned to Shane. When an alert resolves, the bridge
 comments on the issue and leaves it open, and Shane closes it when the job is
