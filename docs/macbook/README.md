@@ -62,3 +62,5 @@ from any of that, so `nrs` keeps working.
   Slack's own entitlements. Sign in through the browser, since passkeys in
   the app and `slack.com` links opening it depend on those entitlements. The
   version moves with nixpkgs, not Slack's updater.
+- Wispr Flow is the `wispr-flow` cask, and it updates itself, so unlike the
+  desktop's pinned AppImage it runs whatever Wispr last shipped.
