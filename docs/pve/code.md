@@ -31,6 +31,25 @@ decides who gets in. The desktop and phone apps bring that pairing with them
 and couldn't get through oauth2-proxy. `ssh code t3 pair` mints a link for a
 new device.
 
+## Reviewing a web change later
+
+The agent tests the change, then stops its own server. **Dev** in the thread's
+Project Scripts starts a fresh one in that worktree. T3 owns the terminal,
+so a provider's background command timeout doesn't cut the review short.
+Settling the thread stops the script. Finishing an agent turn doesn't.
+
+The launcher uses the package manager named in `package.json`, then a
+lockfile, then npm. It runs `dev` without installing dependencies. It opens
+the loopback URL the app labels **Local** in the thread's browser, so two
+worktrees can pick different ports. For apps that print no such URL,
+the thread's **Servers** list opens the running server.
+
+The environment default lives in `home/shane/dev-server`. A project's own
+script list replaces the defaults. For a custom setup, keep a Dev entry
+in that list, choose **Stop this action when the thread settles** and leave
+automatic startup off. A preview that needs demo data should seed it on
+launch rather than rely on a previous server's memory.
+
 ## After a reboot
 
 rbw's agent comes back locked. The hooks that read from it fail until it's
