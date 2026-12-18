@@ -96,6 +96,8 @@ in
       timestampFormat = "12-hour";
       notificationMode = "notifications";
       followUpBehavior = "steer";
+      labsWarningAccepted = true;
+      openThreadsAtLastUserMessage = true;
       threadDetailsItems = {
         context = true;
       };
@@ -110,8 +112,16 @@ in
       enableProviderUpdateChecks = false;
       githubStarPromptDismissed = true;
       continueThreadsAfterServerUpdate = true;
+      threadGroupsEnabled = true;
+      mcpGatewayEnabled = true;
+      workflowsEnabled = true;
+      defaultAutoPull = true;
+      pullRequestMergeMethod = "rebase";
+      reviewGuidesEnabled = true;
       sidebarAutoSettleOnMerge = false;
+      sidebarAutoSettleKeepPullRequests = true;
       autoResumeLimitedThreads = true;
+      idleCompaction = "onReturn";
       automaticGitFetchInterval = 15000;
       providerHealthRefreshInterval = 60000;
 
