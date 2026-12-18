@@ -1,5 +1,8 @@
 _: {
-  imports = [ ./modules/common ];
+  imports = [
+    ./modules/common
+    ./dev-server
+  ];
 
   home = {
     username = "shane";
