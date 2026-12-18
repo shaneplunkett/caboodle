@@ -564,7 +564,7 @@
           homelab.guest = {
             host = "pve";
             cores = 12;
-            memory = 32768;
+            memory = 49152;
             disk = 200;
           };
         };
