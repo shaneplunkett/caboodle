@@ -16,7 +16,7 @@
   writeShellApplication,
 }:
 let
-  version = "1.32.4";
+  version = "1.32.10";
 
   desktopItem = makeDesktopItem {
     name = "linear";
@@ -54,7 +54,7 @@ stdenv.mkDerivation {
   src = fetchurl {
     name = "Linear-Setup-${version}.exe";
     url = "https://releases.linear.app/Linear%20Setup%20${version}.exe";
-    hash = "sha256-Y2LN/AU6xbGTIC/jXZLT7D7OxIpL57CIdItCJlehabQ=";
+    hash = "sha256-Y+oIfMMugAbAaa8tnGhhSvxtQ513xZtBSZMF2S3JhmQ=";
   };
 
   dontUnpack = true;
