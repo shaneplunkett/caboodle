@@ -126,7 +126,7 @@ let
           ;
         patches = [ ./patches/lockfile-undici-specifier.patch ];
         fetcherVersion = 5;
-        hash = "sha256-BOXiyB77KQ1Yp7/v5T50ptvXt66pxukpJD49RAS7X/k=";
+        hash = "sha256-h7l/3pS4sBtP244TH4XpWRkf0Gd8nFUGQ4NyQ7VYy5I=";
       };
 
       postPatch = ''
