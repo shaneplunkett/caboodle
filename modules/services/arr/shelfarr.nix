@@ -17,7 +17,7 @@ in
   };
 
   virtualisation.oci-containers.containers.shelfarr = {
-    image = "ghcr.io/pedro-revez-silva/shelfarr@sha256:da5497433582154ae45e3147a7f41c91f5ea29beda03e0ef4df881faaf1aa115";
+    image = "ghcr.io/pedro-revez-silva/shelfarr@sha256:ba29abde6743650dfc9b997a5a5a4812291bc4b1ac5ba3643d820c3244bf91d1";
     ports = [ "${toString port}:3000" ];
     volumes = [
       "${dataDir}:/rails/storage"
