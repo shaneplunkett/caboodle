@@ -1,4 +1,9 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   imports = [
     ../modules/workstation
@@ -23,6 +28,11 @@
   networking = {
     hostName = "mini-server";
     applicationFirewall.enable = false;
+  };
+
+  nix = {
+    gc.automatic = lib.mkForce false;
+    optimise.automatic = lib.mkForce false;
   };
 
   power = {

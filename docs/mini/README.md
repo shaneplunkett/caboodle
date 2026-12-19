@@ -83,20 +83,34 @@ with file cache on purpose. The disk alert works as on the other servers.
 
 ## When syspolicyd gets stuck
 
-`syspolicyd` is the macOS service that approves programs before they run. On
-13 December 2026 it got stuck using two cores, and nobody noticed for two days.
-SSH and the apps already running were fine, but Nix's `bash` died with `library
-load mig callout failed`, `sudo` hung, the Mac build lost its runner and the
-login screen never got past the spinner. What set it off isn't known.
+`syspolicyd` approves programs before they run. When it gets stuck, SSH
+and existing apps can keep working while `sudo` hangs and Nix's Bash fails
+with `library load mig callout failed`. Don't deploy in that state. A switch
+could stop halfway.
 
-Restarting the mini fixes it. With `sudo` and the login screen both stuck, that
-means holding the power button. Auto-login brings T3 Code and BlueBubbles back.
-Don't deploy until `ssh mini 'sudo -n true && nix --version'` answers, since a
-switch could stop halfway.
+`MiniStuckBusy` counts busy cores rather than whole-machine CPU percentage.
+A long build can trip it too. If `syspolicyd` stays near 200% and launches
+hang, grab the log before restarting. The driver errors didn't survive
+the last reboot.
 
-`MiniStuckBusy` watches for it. It counts busy cores, because two stuck cores
-are only 18% of the mini's twelve and no percentage worth alerting on would
-catch that.
+```sh
+ssh mini '/bin/ps -Ao pid,pcpu,time,comm -r | /usr/bin/head'
+ssh mini '/usr/bin/log show --last 2m --style compact --process syspolicyd'
+```
+
+Try Restart through Screen Sharing first. If the login screen hangs too,
+the last resort is the power button. Auto-login brings T3 Code and
+BlueBubbles back. Check `ssh mini 'sudo -n true && nix --version'` before
+deploying.
+
+The [two Sunday hangs](../research/2026-12-20-mini-syspolicyd.md) lined
+up with different Nix jobs. Both walk `/nix/store/.links`. As a precaution
+the mini skips scheduled optimisation and pauses automatic garbage
+collection. The store will grow. `HostDiskFilling` still watches the
+shared disk, and `ssh mini 'df -h /nix'` shows the space left on it.
+When it's time to reclaim space, try garbage collection
+on its own with someone around to watch the mini. Leave optimisation
+off so we can tell which job ran if it hangs again.
 
 ## Screen Sharing
 
