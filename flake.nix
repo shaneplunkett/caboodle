@@ -49,14 +49,14 @@
       url = "github:shaneplunkett/vex-code";
       flake = false;
     };
-    llm-agents.url = "github:numtide/llm-agents.nix/58a16a31ac76f5b75393c8351f836236ea570650";
+    llm-agents.url = "github:numtide/llm-agents.nix/2e706c66d91674e7c2fb5de9dcfa934e5549c054";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
-      url = "github:homebrew/homebrew-core/dd1d214493cdfe5f0d437697f31f0afae6fea9b8";
+      url = "github:homebrew/homebrew-core/23966588b49968f2bf5af3bcc42adc2ccb1986bf";
       flake = false;
     };
     homebrew-cask = {
-      url = "github:homebrew/homebrew-cask/70c09412fe76c005587ab1b5dcf676ea35e3c3c8";
+      url = "github:homebrew/homebrew-cask/6bba43d1622dc95dfd6368c328ac9714ce5da3c7";
       flake = false;
     };
     omniwm = {
@@ -79,7 +79,7 @@
       flake = false;
     };
     swmmplus = {
-      url = "github:Revivedx/SWMMPlus/v1.1.2";
+      url = "github:Revivedx/SWMMPlus/v1.3.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wallpapers = {
@@ -166,7 +166,7 @@
         pkgs:
         let
           cf = pkgs.writeShellScriptBin "cf" ''
-            exec ${pkgs.nodejs_22}/bin/npx --yes cf@1.1.0 "$@"
+            exec ${pkgs.nodejs_22}/bin/npx --yes cf@1.2.0 "$@"
           '';
           check = [
             pkgs.git
