@@ -76,6 +76,25 @@ def command(token: str, name: str, **args: Any) -> Any:
     return post("/api", {"message_id": name, "command": name, "args": args}, token)
 
 
+def refresh_login(token: str, instance_id: str, cookie: str) -> None:
+    step = command(token, "config/providers/reconfigure", instance_id=instance_id)
+    if step["type"] != "form":
+        sys.exit("Music Assistant didn't open the YouTube Music login form.")
+
+    flow_id = step["flow_id"]
+    if not any(entry["key"] == "cookie" for entry in step["entries"]):
+        command(token, "config/flows/abort", flow_id=flow_id)
+        sys.exit("Music Assistant's login form has no cookie field.")
+
+    # Omitted fields keep the account and PO token server from the existing source.
+    result = command(token, "config/flows/submit", flow_id=flow_id, values={"cookie": cookie})
+    if result["type"] == "form":
+        command(token, "config/flows/abort", flow_id=flow_id)
+        sys.exit("Music Assistant rejected the YouTube Music login. Check its logs.")
+    if result["type"] != "finish":
+        sys.exit("Music Assistant didn't confirm the YouTube Music login.")
+
+
 def main() -> None:
     cookie = youtube_cookie()
 
@@ -99,13 +118,7 @@ def main() -> None:
             print("into Login Cookie under Settings, Music Sources, Add a music source.")
             return
         for source in sources:
-            command(
-                token,
-                "config/providers/save",
-                provider_domain="ytmusic",
-                instance_id=source["instance_id"],
-                values={"cookie": cookie},
-            )
+            refresh_login(token, source["instance_id"], cookie)
             print(f"Updated the cookie on {source.get('name') or source['instance_id']}.")
     finally:
         command(token, "auth/logout")
