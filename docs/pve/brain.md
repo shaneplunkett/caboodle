@@ -21,10 +21,22 @@ Renovate's weekly lock file update moves the `vex-brain` input. For a new
 version sooner, run `nix flake update vex-brain` on a branch. Once it's on
 `main`, the merge deploys it.
 
-The app runs its migrations on startup. If the update brings new files in
-`app/migrations/`, take a backup before you merge with
-`ssh root@brain systemctl start restic-backups-homelab`, because migrations
-only run forward.
+Migrations run on startup and only go forward. If the update adds files
+under `app/migrations/`, take a backup before merging and read the snapshot
+ID from that run's journal:
+
+```sh
+ssh root@brain 'systemctl start restic-backups-homelab &&
+  journalctl -u restic-backups-homelab.service --invocation=0 --utc --no-pager --grep="^snapshot .* saved$"'
+```
+
+Record the ID from `snapshot <id> saved` on the pull request for rollback.
+If the command fails or prints no ID, hold the merge and check
+`ssh root@brain journalctl -u restic-backups-homelab -n 50`.
+
+The journal gives you the ID without reopening the repository. Piping
+`restic-homelab snapshots` into `jq` on brain can leave a lock that blocks
+the weekly check because brain doesn't have `jq`.
 
 The same bump ships the `vex` CLI and its `memory-save` skill to every
 workstation: the mini on merge, the desktop and the MacBook when Shane
@@ -50,9 +62,10 @@ it's the only copy left. Nothing writes to it, and `source.sha256` and
 `destination.sha256` beside it are the manifests from when it was copied.
 
 To restore, put a dump on the host and run `vex-brain-restore <file>`.
-The nightly backup overwrites the dump, so pick the snapshot by its time
-from `restic-homelab snapshots` (times are UTC) rather than taking
-`latest`:
+For a migration rollback, use the snapshot ID from the pull request.
+The nightly backup overwrites the dump, so `latest` may already include
+the migration. For other restores, `restic-homelab snapshots` lists the
+snapshots in UTC.
 
 ```sh
 restic-homelab restore <snapshot> --target /root/restore --include /var/backup/vex-brain
