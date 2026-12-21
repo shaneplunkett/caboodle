@@ -144,8 +144,12 @@ nix-homebrew owns `/opt/homebrew`, and `onActivation.cleanup = "uninstall"`
 removes any cask or formula that isn't declared. Anything that should stay
 has to be declared.
 
-Tailscale is the Homebrew app rather than the hive's daemon, so
-`homelab.tailscale.enable` is off on both Macs.
+Renovate updates the Homebrew taps. A switch uses those taps to upgrade
+installed apps, including ones with their own updater. It doesn't turn
+those updaters off or roll apps back on a Nix rollback.
+
+Tailscale is one of those apps, not the hive's daemon. Switch the mini
+over the LAN so a Tailscale upgrade can't drop the SSH connection.
 
 ## Wallpapers
 
