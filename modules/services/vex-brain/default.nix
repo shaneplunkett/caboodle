@@ -88,7 +88,10 @@ in
   };
 
   systemd.services.postgresql-setup.script = lib.mkAfter ''
-    psql -d ${user} -c 'CREATE EXTENSION IF NOT EXISTS vector' -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm'
+    psql -d ${user} -v ON_ERROR_STOP=1 \
+      -c 'CREATE EXTENSION IF NOT EXISTS vector' \
+      -c 'ALTER EXTENSION vector UPDATE' \
+      -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm'
   '';
 
   users.users.${user} = {

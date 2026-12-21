@@ -66,6 +66,7 @@ in
       PAPERLESS_OCR_LANGUAGE = "eng";
       PAPERLESS_CONSUMER_DELETE_DUPLICATES = true;
       PAPERLESS_TRUSTED_PROXIES = nodes.ingress.config.homelab.lanAddress;
+      PAPERLESS_COOKIE_SECURE = true;
 
       PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
       PAPERLESS_DISABLE_REGULAR_LOGIN = true;
