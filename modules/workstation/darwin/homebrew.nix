@@ -21,6 +21,7 @@
     casks = [
       "ghostty"
       "tailscale-app"
+      "wispr-flow"
     ];
 
     brews = [
