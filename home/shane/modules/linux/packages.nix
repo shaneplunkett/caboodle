@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   pkgs,
   ...
@@ -105,6 +106,7 @@ in
     megacmd
     yt-dlp
     google-chrome
+    inputs.ardia.packages.${pkgs.stdenv.hostPlatform.system}.default
     slack-themed
     cosmic-ext-calculator
   ];

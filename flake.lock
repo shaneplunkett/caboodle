@@ -44,6 +44,26 @@
         "type": "github"
       }
     },
+    "ardia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797975620,
+        "narHash": "sha256-x5EvHptgU8ImsT88eUnFc9DtsnCOvmKqNQF7PRdDsXY=",
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "rev": "52ad95036feeffa7a5234a44a0fc48900ad7cc8a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ardia-browser",
+        "repo": "ardia",
+        "type": "github"
+      }
+    },
     "brew-src": {
       "flake": false,
       "locked": {
@@ -586,6 +606,7 @@
       "inputs": {
         "agenix": "agenix",
         "ai-skills": "ai-skills",
+        "ardia": "ardia",
         "catppuccin": "catppuccin",
         "colmena": "colmena",
         "disko": "disko",
