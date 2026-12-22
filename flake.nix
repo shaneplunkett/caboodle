@@ -49,7 +49,7 @@
       url = "github:shaneplunkett/vex-code";
       flake = false;
     };
-    llm-agents.url = "github:numtide/llm-agents.nix/2e706c66d91674e7c2fb5de9dcfa934e5549c054";
+    llm-agents.url = "github:numtide/llm-agents.nix/e74d995463b46319bf3099c232e768a1316e562c";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
       url = "github:homebrew/homebrew-core/23966588b49968f2bf5af3bcc42adc2ccb1986bf";
