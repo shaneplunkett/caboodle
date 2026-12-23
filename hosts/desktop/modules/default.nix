@@ -9,6 +9,7 @@
     ./multimedia.nix
     ./networking.nix
     ./packages.nix
+    ./pengvin.nix
     ./programs.nix
     ./savage-wind.nix
     ./services
