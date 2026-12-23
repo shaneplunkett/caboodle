@@ -82,6 +82,10 @@
       url = "github:shaneplunkett/noctalia-plugins";
       flake = false;
     };
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     swmmplus = {
       url = "github:Revivedx/SWMMPlus/v1.3.2";
       inputs.nixpkgs.follows = "nixpkgs";

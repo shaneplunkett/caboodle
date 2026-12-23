@@ -72,14 +72,22 @@ the LAN or Tailscale. Its admin UI only answers on the desktop itself, at
 whoever controls it can pair new clients. Moonlight shows a PIN, which goes
 on the UI's PIN page.
 
-Moonlight lists two apps. Desktop streams one physical monitor as it is. Steam
-runs `sunshine-stream start`, which makes a headless Hyprland output called
+Moonlight lists three apps. Desktop streams one physical monitor as it is. Steam
+runs `sunshine-stream steam-start`, which makes a headless Hyprland output called
 `STREAM` at the client's resolution and frame rate, moves Steam's workspace
 onto it, turns the physical monitors off and opens Big Picture fullscreen.
 Games then render at the client's size rather than 4K. Quitting the app in
 Moonlight runs `sunshine-stream stop`, which puts it all back; only
 disconnecting leaves the game running to come back to. If the monitors stay
 dark anyway, Super + Shift + M runs the stop from the desk.
+
+GTA VI uses the same output and starts [the game](#gta-vi) straight on it,
+without Steam. Quitting the game ends the stream, and quitting the app in
+Moonlight closes the game. It overrides the game's own settings for that run:
+the client's frame rate as the cap, frame generation off, and upscaling by
+the client's size, native up to 1920x1200 and balanced above that. Keyboard
+and mouse are on for the bigger clients only, so a brush of the Deck's
+trackpad doesn't reach the game.
 
 - Set Moonlight's resolution to Native on each client. Its default is
   1280x720, which letterboxes the Deck's 1280x800.
@@ -178,6 +186,29 @@ remembers that app's channel from then on.
   so a plugin update resets them.
 - systemd's `70-uaccess.rules` gives the deck to the logged-in user, so it
   needs no udev rule of its own.
+
+## GTA VI
+
+`pkgs/pengvin` builds PengVIn, which runs the game natively on Linux, and
+the patched RADV it needs. The game itself isn't in the repo. Its path is in
+`~/.config/PengVIn/config.toml`, which PengVIn's menus write to, so Nix
+leaves that file alone. Saves are in `~/.local/share/PengVIn/saves`.
+
+- The commit is pinned in the package rather than a flake input, so the
+  weekly lock update can't change the version under a playthrough. To
+  bump it, change `rev`, `version` and the two hashes in `default.nix`, then
+  match `tag` and `rev` in `radv.nix` to upstream's `radv.rs`. The build
+  fails if those two don't match.
+- PengVIn normally compiles its driver into `~/.local/share/PengVIn/deps`.
+  The package points it at the driver Nix built, whose stamp has to match
+  the patch and compiler options PengVIn expects. If it doesn't, PengVIn
+  tries to rebuild the driver before launch and fails.
+- The driver's build ID is worked out the way PengVIn does it. It keys
+  the shader cache, so a different ID means compiling every shader again.
+- AMD's FSR libraries aren't packaged. PengVIn downloads them into `deps`
+  the first time.
+- `pengvin run --dry-run` prints the settings and any problem without
+  starting the game.
 
 ## Emulation
 

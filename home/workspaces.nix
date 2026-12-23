@@ -74,6 +74,7 @@
     classes = [
       "(?i)^steam$"
       "^steam_app_.*$"
+      "^pengvin-title$"
     ];
     macApps = [
       "com.valvesoftware.steam"

@@ -32,6 +32,8 @@ let
       config.programs.hyprland.package
       config.programs.steam.package
       pkgs.jq
+      pkgs.pengvin
+      pkgs.procps
       pkgs.util-linux
     ];
     text = ''
@@ -53,7 +55,10 @@ let
         hyprctl dispatch 'hl.dsp.focus({ workspace = "${steamWorkspace}" })'
         ${retainFullscreen true}
         ${mapInput "STREAM" "STREAM"}
+      }
 
+      steam-start() {
+        start
         setsid -f steam steam://open/bigpicture >/dev/null 2>&1
         for _ in $(seq 100); do
           present clients "Steam Big Picture Mode" .title && break
@@ -63,9 +68,22 @@ let
         hyprctl dispatch 'hl.dsp.window.fullscreen({ action = "set" })' || true
       }
 
+      gta() {
+        settings=(
+          "display.frame_interval=$(jq -n "1000 / $SUNSHINE_CLIENT_FPS")"
+          display.frame_generation=off
+        )
+        if ((SUNSHINE_CLIENT_WIDTH * SUNSHINE_CLIENT_HEIGHT <= 1920 * 1200)); then
+          settings+=(display.upscaler_quality=native)
+        else
+          settings+=(display.upscaler_quality=balanced input.keyboard_mouse=true)
+        fi
+        exec pengvin run "''${settings[@]/#/--set=}"
+      }
+
       stop() {
         set +e
-        setsid -f steam steam://close/bigpicture >/dev/null 2>&1
+        pgrep -x steam >/dev/null && setsid -f steam steam://close/bigpicture >/dev/null 2>&1
         ${retainFullscreen (hyprland.misc.exit_window_retains_fullscreen or false)}
         ${mapInput (hyprland.input.touchdevice.output or "[[Auto]]") (
           hyprland.input.tablet.output or "[[EMPTY]]"
@@ -119,6 +137,18 @@ in
       {
         name = "Steam";
         image-path = "steam.png";
+        prep-cmd = [
+          {
+            do = "${lib.getExe stream} steam-start";
+            undo = "${lib.getExe stream} stop";
+          }
+        ];
+      }
+      {
+        name = "GTA VI";
+        image-path = "${pkgs.pengvin}/share/icons/hicolor/512x512/apps/pengvin-title.png";
+        cmd = "${lib.getExe stream} gta";
+        exit-timeout = 30;
         prep-cmd = [
           {
             do = "${lib.getExe stream} start";
