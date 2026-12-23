@@ -5,5 +5,8 @@
     "steam"
   ];
 
-  environment.systemPackages = [ pkgs.signal-desktop ];
+  environment.systemPackages = [
+    pkgs.disbar
+    pkgs.signal-desktop
+  ];
 }
