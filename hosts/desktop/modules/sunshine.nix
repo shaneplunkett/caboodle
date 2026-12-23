@@ -69,10 +69,7 @@ let
       }
 
       gta() {
-        settings=(
-          "display.frame_interval=$(jq -n "1000 / $SUNSHINE_CLIENT_FPS")"
-          display.frame_generation=off
-        )
+        settings=("display.frame_interval=$(jq -n "1000 / $SUNSHINE_CLIENT_FPS")")
         if ((SUNSHINE_CLIENT_WIDTH * SUNSHINE_CLIENT_HEIGHT <= 1920 * 1200)); then
           settings+=(display.upscaler_quality=native)
         else
