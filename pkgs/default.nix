@@ -24,6 +24,7 @@ in
 }
 // optionalAttrs isDarwin {
   bluebubbles-server = pkgs.callPackage ./bluebubbles-server { };
+  disbar = pkgs.callPackage ./disbar { };
 }
 // optionalAttrs (isDarwin || isX86Linux) {
   slack-themed = pkgs.callPackage ./slack-themed { };
