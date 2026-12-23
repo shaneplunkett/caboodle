@@ -1,69 +1,33 @@
 {
   lib,
-  python3Packages,
-  fetchPypi,
+  buildNpmPackage,
+  fetchFromGitHub,
+  nix-update-script,
+  versionCheckHook,
 }:
-let
-  # tavily-python SDK is a runtime dep of tavily-cli but isn't in nixpkgs yet.
-  tavily-python = python3Packages.buildPythonPackage rec {
-    pname = "tavily-python";
-    version = "0.7.26";
-    pyproject = true;
-
-    src = fetchPypi {
-      pname = "tavily_python";
-      inherit version;
-      sha256 = "sha256-NiAnKBRPzh7wzs4zgA+Y483rX2AOZnjFCxIyuGai9Qk=";
-    };
-
-    build-system = with python3Packages; [ setuptools ];
-
-    dependencies = with python3Packages; [
-      requests
-      tiktoken
-      httpx
-    ];
-
-    pythonImportsCheck = [ "tavily" ];
-
-    # Upstream ships no test suite in the sdist.
-    doCheck = false;
-
-    meta = {
-      description = "Python SDK for the Tavily search/extract API";
-      homepage = "https://github.com/tavily-ai/tavily-python";
-      license = lib.licenses.mit;
-    };
-  };
-in
-python3Packages.buildPythonApplication rec {
+buildNpmPackage (finalAttrs: {
   pname = "tavily-cli";
-  version = "0.1.4";
-  pyproject = true;
+  version = "1.0.2";
 
-  src = fetchPypi {
-    pname = "tavily_cli";
-    inherit version;
-    sha256 = "sha256-+uN+mvoTuUvq9fTRj/07aMy8qsjZG0NOEurN5WR+lbg=";
+  src = fetchFromGitHub {
+    owner = "tavily-ai";
+    repo = "cli";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-7TRinNOIFutLGXHXiqPoPRD8QS49ievZFrhZ06Jyd2g=";
   };
 
-  build-system = with python3Packages; [ hatchling ];
+  npmDepsHash = "sha256-e2RW7tOWolTRinDQ2Yj8LgBIxeycFvJUfbM7F3uT1PA=";
+  npmDepsFetcherVersion = 2;
 
-  dependencies = with python3Packages; [
-    click
-    httpx
-    rich
-    tavily-python
-  ];
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
 
-  pythonImportsCheck = [ "tavily_cli" ];
-
-  doCheck = false;
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Official Tavily CLI — search, extract, crawl, map, and research the web from the terminal (tvly)";
-    homepage = "https://github.com/tavily-ai/tavily-cli";
+    homepage = "https://github.com/tavily-ai/cli";
     license = lib.licenses.mit;
     mainProgram = "tvly";
   };
-}
+})
