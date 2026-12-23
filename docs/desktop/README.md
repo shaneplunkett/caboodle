@@ -84,10 +84,13 @@ dark anyway, Super + Shift + M runs the stop from the desk.
 GTA VI uses the same output and starts [the game](#gta-vi) straight on it,
 without Steam. Quitting the game ends the stream, and quitting the app in
 Moonlight closes the game. It overrides the game's own settings for that run:
-the client's frame rate as the cap, frame generation off, and upscaling by
-the client's size, native up to 1920x1200 and balanced above that. Keyboard
-and mouse are on for the bigger clients only, so a brush of the Deck's
-trackpad doesn't reach the game.
+the client's frame rate as the cap, and upscaling by the client's size, native
+up to 1920x1200 and balanced above that. Keyboard and mouse are on for the
+bigger clients only, so a brush of the Deck's trackpad doesn't reach the game.
+
+Frame generation stays as the game has it, which is on, because the game
+manages about 38 to 47 real frames a second at 4K. The cap counts real frames,
+not generated ones.
 
 - Set Moonlight's resolution to Native on each client. Its default is
   1280x720, which letterboxes the Deck's 1280x800.
