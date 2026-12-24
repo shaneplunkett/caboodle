@@ -208,6 +208,9 @@ leaves that file alone. Saves are in `~/.local/share/PengVIn/saves`.
   tries to rebuild the driver before launch and fails.
 - The driver's build ID is worked out the way PengVIn does it. It keys
   the shader cache, so a different ID means compiling every shader again.
+- The save picker on the boot screen is a separate window. Tiled, it takes
+  the game out of fullscreen and the game doesn't go back, so Hyprland floats
+  PengVIn's own windows.
 - AMD's FSR libraries aren't packaged. PengVIn downloads them into `deps`
   the first time.
 - `pengvin run --dry-run` prints the settings and any problem without
