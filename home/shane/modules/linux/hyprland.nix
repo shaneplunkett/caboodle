@@ -246,6 +246,15 @@ in
             700
           ];
         }
+        {
+          match.class = "^pengvin-title$";
+          fullscreen = true;
+        }
+        {
+          match.class = "^pengvin$";
+          float = true;
+          center = true;
+        }
       ]
       ++ appWorkspaceRules;
 
