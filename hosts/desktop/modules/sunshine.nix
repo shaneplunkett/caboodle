@@ -68,6 +68,17 @@ let
         hyprctl dispatch 'hl.dsp.window.fullscreen({ action = "set" })' || true
       }
 
+      gta-fullscreen() {
+        while kill -0 $$ && ! present clients pengvin-title .class; do
+          sleep 0.3
+        done
+        for _ in $(seq 10); do
+          kill -0 $$ || break
+          hyprctl dispatch 'hl.dsp.window.fullscreen({ action = "set", window = "class:^pengvin-title$" })'
+          sleep 0.5
+        done
+      }
+
       gta() {
         settings=("display.frame_interval=$(jq -n "1000 / $SUNSHINE_CLIENT_FPS")")
         if ((SUNSHINE_CLIENT_WIDTH * SUNSHINE_CLIENT_HEIGHT <= 1920 * 1200)); then
@@ -75,6 +86,7 @@ let
         else
           settings+=(display.upscaler_quality=balanced input.keyboard_mouse=true)
         fi
+        gta-fullscreen >/dev/null 2>&1 &
         exec pengvin run "''${settings[@]/#/--set=}"
       }
 

@@ -88,6 +88,10 @@ the client's frame rate as the cap, and upscaling by the client's size, native
 up to 1920x1200 and balanced above that. Keyboard and mouse are on for the
 bigger clients only, so a brush of the Deck's trackpad doesn't reach the game.
 
+On `STREAM` the game's window opens tiled, though it asks for fullscreen and
+a window rule sets it, so the script puts it fullscreen again for the first
+few seconds.
+
 Frame generation stays as the game has it, which is on, because the game
 manages about 38 to 47 real frames a second at 4K. The cap counts real frames,
 not generated ones.
