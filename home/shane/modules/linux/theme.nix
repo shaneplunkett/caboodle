@@ -107,14 +107,17 @@ in
 
   xdg = {
     desktopEntries = {
-      plex-desktop = {
-        name = "Plex";
-        exec = "plex-desktop";
-        icon = "plex-desktop";
-        terminal = false;
-        type = "Application";
-        categories = [ "AudioVideo" ];
-        settings.StartupWMClass = "tv.plex.Plex";
+      kvantummanager = {
+        name = "Kvantum Manager";
+        noDisplay = true;
+      };
+      qt5ct = {
+        name = "Qt5 Settings";
+        noDisplay = true;
+      };
+      qt6ct = {
+        name = "Qt6 Settings";
+        noDisplay = true;
       };
     };
 
@@ -124,6 +127,7 @@ in
         "text/html" = "google-chrome.desktop";
         "x-scheme-handler/http" = "google-chrome.desktop";
         "x-scheme-handler/https" = "google-chrome.desktop";
+        "x-scheme-handler/t3code" = "t3code.desktop";
         "video/*" = "mpv.desktop";
       };
     };
