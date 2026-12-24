@@ -255,6 +255,14 @@ in
           float = true;
           center = true;
         }
+        {
+          match = {
+            class = "^$";
+            title = "^(Saves|New Playthrough|Rename Playthrough|Name This Save|PengVIn .*)$";
+          };
+          float = true;
+          center = true;
+        }
       ]
       ++ appWorkspaceRules;
 
