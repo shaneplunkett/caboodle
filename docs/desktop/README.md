@@ -81,23 +81,25 @@ Moonlight runs `sunshine-stream stop`, which puts it all back; only
 disconnecting leaves the game running to come back to. If the monitors stay
 dark anyway, Super + Shift + M runs the stop from the desk.
 
-GTA VI uses the same output and starts [the game](#gta-vi) straight on it,
-without Steam. Quitting the game ends the stream, and quitting the app in
-Moonlight closes the game. It overrides the game's own settings for that run:
-the client's frame rate as the cap, and upscaling by the client's size, native
-up to 1920x1200 and balanced above that. Keyboard and mouse are on for the
-bigger clients only, so a brush of the Deck's trackpad doesn't reach the game.
+GTA VI starts [the game](#gta-vi) directly, without Steam. A 30 fps stream
+used to cap the game and its virtual monitor at 30 too, slowing input and
+menus. The GTA launcher now sets both to at least 60. Moonlight still gets
+the frame rate it asked for. Save and quit the game before changing the
+stream rate or resolution. Resume skips the launcher.
+
+At Deck size the game uses its saved upscaling and input settings. Larger
+outputs above 1920×1200 by pixel count still use Balanced and enable
+keyboard and mouse for that run.
 
 On `STREAM` the game's window opens tiled, though it asks for fullscreen and
 a window rule sets it, so the script puts it fullscreen again for the first
 few seconds.
 
-Frame generation stays as the game has it, which is on, because the game
-manages about 38 to 47 real frames a second at 4K. The cap counts real frames,
-not generated ones.
+Frame generation follows the game's saved setting. The cap counts real
+frames, not generated ones.
 
-- Set Moonlight's resolution to Native on each client. Its default is
-  1280x720, which letterboxes the Deck's 1280x800.
+- Set Moonlight's resolution to Native on each client. Check the bitrate
+  too. Moving the slider turns off automatic adjustment until Use Default.
 - A game that saved exclusive fullscreen at 4K draws a 4K frame into the
   smaller output and shows its top-left corner. Borderless fills whatever
   output it's on, so use that. Cap the frame rate too: the headless output

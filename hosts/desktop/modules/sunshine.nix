@@ -42,7 +42,7 @@ let
       }
 
       start() {
-        hyprctl eval "hl.monitor({ output = \"STREAM\", mode = \"''${SUNSHINE_CLIENT_WIDTH}x''${SUNSHINE_CLIENT_HEIGHT}@''${SUNSHINE_CLIENT_FPS}\", position = \"auto\", scale = 1 })"
+        hyprctl eval "hl.monitor({ output = \"STREAM\", mode = \"''${SUNSHINE_CLIENT_WIDTH}x''${SUNSHINE_CLIENT_HEIGHT}@$1\", position = \"auto\", scale = 1 })"
         hyprctl output create headless STREAM
         for _ in $(seq 50); do
           present monitors STREAM .name && break
@@ -58,7 +58,7 @@ let
       }
 
       steam-start() {
-        start
+        start "$SUNSHINE_CLIENT_FPS"
         setsid -f steam steam://open/bigpicture >/dev/null 2>&1
         for _ in $(seq 100); do
           present clients "Steam Big Picture Mode" .title && break
@@ -79,11 +79,17 @@ let
         done
       }
 
+      gta-fps() {
+        echo "$((SUNSHINE_CLIENT_FPS < 60 ? 60 : SUNSHINE_CLIENT_FPS))"
+      }
+
+      gta-start() {
+        start "$(gta-fps)"
+      }
+
       gta() {
-        settings=("display.frame_interval=$(jq -n "1000 / $SUNSHINE_CLIENT_FPS")")
-        if ((SUNSHINE_CLIENT_WIDTH * SUNSHINE_CLIENT_HEIGHT <= 1920 * 1200)); then
-          settings+=(display.upscaler_quality=native)
-        else
+        settings=("display.frame_interval=$(jq -n "1000 / $(gta-fps)")")
+        if ((SUNSHINE_CLIENT_WIDTH * SUNSHINE_CLIENT_HEIGHT > 1920 * 1200)); then
           settings+=(display.upscaler_quality=balanced input.keyboard_mouse=true)
         fi
         gta-fullscreen >/dev/null 2>&1 &
@@ -160,7 +166,7 @@ in
         exit-timeout = 30;
         prep-cmd = [
           {
-            do = "${lib.getExe stream} start";
+            do = "${lib.getExe stream} gta-start";
             undo = "${lib.getExe stream} stop";
           }
         ];
