@@ -14,6 +14,22 @@ hive's Tailscale is off for the same reason as the desktop's: it joins with
 an agenix secret the Deck's host key can't read. `services.tailscale` runs
 instead, and joins once with `sudo tailscale up`.
 
+## Moonlight
+
+The [remote play tests](../research/2026-12-25-moonlight-on-the-deck.md)
+traced regular freezes to Wi-Fi roaming scans. The Deck can still be
+connected with a strong signal while the radio checks other channels.
+
+`moonlight-wifi.service` pauses background scans while Moonlight is open,
+including at its game picker. Disconnecting a stream doesn't close the
+client. Quit the last Moonlight window to restore roaming. The service
+checks every five seconds and follows Wi-Fi reconnects. It leaves the
+saved network profile alone.
+
+If moving between access points matters more than streaming, stopping
+the service restores the scan setting it paused. Its journal records
+each pause and restore.
+
 ## Switching
 
 A merge leaves the Deck's closure in the [cache](../pve/cache.md), and its
