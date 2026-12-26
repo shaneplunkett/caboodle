@@ -110,6 +110,9 @@ Their final archives are on the box under `<service>-final-archives/`.
   each host's secret rather than in Nix.
 - **The usage API needs a token**, kept as the `hetzner-api-token` secret on
   the monitoring host. A read-only token is enough.
+- **Ask the usage API away from the top of the hour.** In the first 20 seconds
+  of an hour it can take over 10 seconds, and it often answers 500 or 504. At
+  other times it takes up to about 3 seconds.
 - **Back up real paths, not symlinks.** Services with `DynamicUser` keep
   their state in `/var/lib/private/<name>`, and `/var/lib/<name>` is a
   symlink restic would store as just a link.
