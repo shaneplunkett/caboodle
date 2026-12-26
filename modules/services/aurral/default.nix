@@ -46,7 +46,7 @@ in
   };
 
   virtualisation.oci-containers.containers.aurral = {
-    image = "ghcr.io/lklynet/aurral:3.4.1";
+    image = "ghcr.io/lklynet/aurral:3.5.2";
     ports = [ "${toString port}:3001" ];
     volumes = [
       "${dataDir}:/config"
