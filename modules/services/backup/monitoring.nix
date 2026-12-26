@@ -90,7 +90,7 @@ in
     serviceConfig.Type = "oneshot";
     script = ''
       set -o pipefail
-      curl -sSf -H "Authorization: Bearer $(< ${config.age.secrets.hetzner-api-token.path})" \
+      curl -sSf --retry 3 --retry-delay 60 -H "Authorization: Bearer $(< ${config.age.secrets.hetzner-api-token.path})" \
         https://api.hetzner.com/v1/storage_boxes/541366 \
         | jq -r '.storage_box | "homelab_storagebox_used_bytes \(.stats.size)\nhomelab_storagebox_size_bytes \(.storage_box_type.size)"' \
         > ${usageFile}.tmp
@@ -101,7 +101,7 @@ in
   systemd.timers.storagebox-usage = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "hourly";
+      OnCalendar = "*:40";
       Persistent = true;
     };
   };
