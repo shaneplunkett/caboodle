@@ -29,6 +29,17 @@ in
     }
   )
   (final: prev: mkProjectPackages prev.stdenv.hostPlatform.system final)
+  (
+    _final: prev:
+    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+      gfxstream = prev.gfxstream.overrideAttrs (old: {
+        postPatch = old.postPatch + ''
+          substituteInPlace host/gl/glestranslator/EGL/MacNative.m \
+            --replace-fail 'IOSurfaceRef* surface = (IOSurfaceRef*)iosurface;' 'IOSurfaceRef surface = iosurface;'
+        '';
+      });
+    }
+  )
   (final: prev: {
     gam = prev.gam.overridePythonAttrs { pname = "gam7"; };
     sesh = prev.sesh.override { buildGo127Module = final.buildGo126Module; };
