@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   nodes,
@@ -7,6 +8,7 @@
 }:
 let
   cfg = config.services.pocket-id;
+  pocketId2 = import inputs.nixpkgs-pocket-id2 { inherit (pkgs.stdenv.hostPlatform) system; };
   secrets = config.age.secrets;
   sqlite3 = lib.getExe' pkgs.sqlite "sqlite3";
   db = "${cfg.dataDir}/data/pocket-id.db";
@@ -76,6 +78,7 @@ in
 
   services.pocket-id = {
     enable = true;
+    package = pocketId2.pocket-id;
     credentials.ENCRYPTION_KEY = secrets.pocket-id-encryption-key.path;
     settings = {
       APP_URL = "https://auth.shaneplunkett.com";

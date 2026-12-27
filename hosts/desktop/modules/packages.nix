@@ -10,7 +10,15 @@
     zip
     unzip
     psmisc
-    python3
+    (
+      python3
+      // {
+        doc = python3.doc.overrideAttrs {
+          preBuildSphinx = "cd Doc";
+          sphinxRoot = ".";
+        };
+      }
+    )
     yq-go
     lsof
     wl-clipboard

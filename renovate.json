@@ -95,6 +95,16 @@
         "nixpkgs-gotenberg8"
       ],
       "enabled": false
+    },
+    {
+      "description": "Keep Pocket ID on v2 until the client sync uses the v3 admin API and we can migrate the database",
+      "matchManagers": [
+        "nix"
+      ],
+      "matchDepNames": [
+        "nixpkgs-pocket-id2"
+      ],
+      "enabled": false
     }
   ]
 }

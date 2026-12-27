@@ -30,6 +30,7 @@ in
   )
   (final: prev: mkProjectPackages prev.stdenv.hostPlatform.system final)
   (final: prev: {
+    gam = prev.gam.overridePythonAttrs { pname = "gam7"; };
     sesh = prev.sesh.override { buildGo127Module = final.buildGo126Module; };
     rbw = prev.rbw.overrideAttrs (
       finalAttrs: old: {
