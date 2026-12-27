@@ -100,7 +100,6 @@ let
         ./patches/catppuccin-code-theme.patch
         ./patches/markdown-italics-primary.patch
         ./patches/body-text-follows-theme.patch
-        ./patches/lockfile-undici-specifier.patch
       ];
 
       nativeBuildInputs =
@@ -123,8 +122,8 @@ let
           version
           src
           pnpmWorkspaces
+          prePnpmInstall
           ;
-        patches = [ ./patches/lockfile-undici-specifier.patch ];
         fetcherVersion = 5;
         hash = "sha256-h7l/3pS4sBtP244TH4XpWRkf0Gd8nFUGQ4NyQ7VYy5I=";
       };

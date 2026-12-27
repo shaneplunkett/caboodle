@@ -80,9 +80,17 @@ let
     }) builder
   );
 
+  cosmicCtl = pkgs.cosmic-ext-ctl.overrideAttrs {
+    postPatch = ''
+      substituteInPlace src/main.rs --replace-fail $'#[cfg(test)]\nmod tests;' ""
+      mkdir tests
+      mv src/tests/cli.rs tests/
+      echo '#[path = "../src/schema.rs"] mod schema;' >> tests/cli.rs
+    '';
+  };
+
   theme =
-    pkgs.runCommand "cosmic-catppuccin-mocha-${accent}"
-      { nativeBuildInputs = [ pkgs.cosmic-ext-ctl-v2 ]; }
+    pkgs.runCommand "cosmic-catppuccin-mocha-${accent}" { nativeBuildInputs = [ cosmicCtl ]; }
       ''
         export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR/config
         mkdir -p $XDG_CONFIG_HOME/cosmic/com.system76.CosmicTheme.Dark.Builder

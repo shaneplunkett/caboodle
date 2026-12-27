@@ -8,6 +8,10 @@
       url = "github:nixos/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
       flake = false;
     };
+    nixpkgs-pocket-id2 = {
+      url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
+      flake = false;
+    };
 
     colmena = {
       url = "github:stepbrobd/colmena";

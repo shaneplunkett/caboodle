@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.services.deluge;
   configDir = "${cfg.dataDir}/.config/deluge";
@@ -24,6 +29,7 @@ in
 
   services.deluge = {
     enable = true;
+    package = pkgs.deluge.overridePythonAttrs { pname = "deluge"; };
     declarative = true;
     authFile = config.age.secrets.deluge-auth.path;
 
