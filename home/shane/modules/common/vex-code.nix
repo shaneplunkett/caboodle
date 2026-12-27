@@ -100,6 +100,7 @@ in
       openThreadsAtLastUserMessage = true;
       threadDetailsItems = {
         context = true;
+        gitActions = true;
       };
       proactivePanelsEnabled = false;
       diffFilesCollapsed = false;
@@ -142,7 +143,7 @@ in
 
       defaultModelSelection = {
         instanceId = lib.mkDefault "claudeWork";
-        model = "claude-opus-5-5";
+        model = "claude-opus-5-6";
         options = [
           {
             id = "effort";
