@@ -35,17 +35,17 @@
   zstd,
 }:
 let
-  rev = "2aba0df3a036603e61fdfbdd8408781f5c2bd4c9";
+  rev = "868b0c824a88fde6517187d9b02a0397a2e3ffbc";
   march = "x86-64-v3";
 
   src = fetchFromRadicle {
     seed = "iris.radicle.network";
     repo = "z2K8fticzSEZb5PF9YDFk2GHY3V3b";
     inherit rev;
-    hash = "sha256-Moirf8AmmBdxnlpvQHBgMyB40cGCfTf3RJlRY2tJ9PI=";
+    hash = "sha256-n789cvslCxldicGaVO4IELAYph62Z7TET1Qqna0jl5E=";
   };
 
-  radv = callPackage ./radv.nix { inherit march src; };
+  radv = callPackage ./radv.nix { inherit march rust src; };
 
   rust = rustBin.stable."1.100.1".minimal;
   rustPlatform = makeRustPlatform {
@@ -86,10 +86,10 @@ let
 in
 rustPlatform.buildRustPackage {
   pname = "pengvin";
-  version = "0.3.1";
+  version = "0.3.3";
   inherit src;
 
-  cargoHash = "sha256-VRIjp1DMWx2nr+8UZUwzB1Y/9OSnXObQlcasqTIHs+A=";
+  cargoHash = "sha256-4xVJVC2njYwRzZGYm/fJQnRRjd9r36a6PC9/tYloZxI=";
   cargoBuildFlags = [
     "-p"
     "pengvin"
@@ -98,12 +98,13 @@ rustPlatform.buildRustPackage {
 
   env.RUSTFLAGS = "-C target-cpu=${march}";
 
+  patches = [ ./nix-radv.patch ];
+
   postPatch = ''
     echo -n ${rev} > .snapshot
-    substituteInPlace crates/pengvin-core/src/radv.rs \
-      --replace-fail -march=native -march=${march}
-    substituteInPlace apps/pengvin/src/settings.rs \
-      --replace-fail 'self.deps.join("mesa-inst")' 'PathBuf::from("${radv}")'
+    substituteInPlace crates/pengvin-core/src/mesa.rs \
+      --replace-fail -march=native -march=${march} \
+      --replace-fail 'Self::Radv => "mesa-inst"' 'Self::Radv => "${radv}"'
   '';
 
   nativeBuildInputs = [
@@ -128,6 +129,16 @@ rustPlatform.buildRustPackage {
     wrapProgram $out/bin/pengvin \
       --suffix PATH : ${lib.makeBinPath runtimeTools} \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs}
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    export HOME="$TMPDIR/home"
+    mkdir -p "$HOME"
+    "$out/bin/pengvin" setup --dry-run --set=driver.vulkan=radv mesa \
+      | grep -F "current in ${radv} (managed by Nix)"
+    runHook postInstallCheck
   '';
 
   passthru = { inherit radv; };

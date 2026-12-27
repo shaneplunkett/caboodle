@@ -1,0 +1,39 @@
+--- a/apps/pengvin/src/setup/mesa.rs
++++ b/apps/pengvin/src/setup/mesa.rs
+@@ -344,2 +344,5 @@
+     pub fn removal_plan(&self, settings: &Settings) -> (Vec<PathBuf>, Option<PathBuf>) {
++        if self.driver == Driver::Radv {
++            return (Vec::new(), None);
++        }
+         let mut paths = Vec::new();
+@@ -371,2 +374,5 @@
+     pub fn removable(&self, settings: &Settings) -> bool {
++        if self.driver == Driver::Radv {
++            return false;
++        }
+         self.install.symlink_metadata().is_ok()
+@@ -698,2 +704,11 @@
+     pub fn plan(&self) -> Result<String, Failure> {
++        if self.driver == Driver::Radv {
++            return match self.installed() {
++                Installed::Current => Ok(format!("current in {} (managed by Nix)", self.install.display())),
++                Installed::Broken { why } => Err(Failure::Driver(why)),
++                Installed::Missing | Installed::Stale => Err(Failure::Driver(
++                    "The packaged RADV driver is missing or out of date. Rebuild PengVIn with Nix.".into(),
++                )),
++            };
++        }
+         let source = self.source()?;
+@@ -730,2 +745,6 @@
+     pub fn run(&self, reporter: &Reporter) -> Result<(), Failure> {
++        if self.driver == Driver::Radv {
++            reporter.note(&format!("mesa: {}", self.plan()?));
++            return Ok(());
++        }
+         tool::require("mesa", &GIT)?;
+@@ -833,2 +852,5 @@
+     pub fn discard(&self) -> Result<bool, Failure> {
++        if self.driver == Driver::Radv {
++            return Ok(false);
++        }
+         if self.refused() {
