@@ -93,10 +93,13 @@ in
       fontSizeCode = 13;
       glassOpacity = 60;
       panelAnimationDurationMs = 25;
+      sharedPanelWidth = true;
       timestampFormat = "12-hour";
       notificationMode = "notifications";
       followUpBehavior = "steer";
       labsWarningAccepted = true;
+      foldBackgroundUpdates = true;
+      keepRunningInTray = true;
       openThreadsAtLastUserMessage = true;
       threadDetailsItems = {
         context = true;
