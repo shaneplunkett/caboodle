@@ -56,6 +56,15 @@
   programs.ssh.knownHosts."github.com".publicKey =
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 
+  nix.settings =
+    let
+      gib = n: n * 1024 * 1024 * 1024;
+    in
+    {
+      min-free = gib 40;
+      max-free = gib 80;
+    };
+
   programs.nh.clean = {
     dates = lib.mkForce "weekly";
     extraArgs = lib.mkForce "--keep 2 --no-gcroots";
