@@ -6,8 +6,29 @@
   ...
 }:
 let
-  swmm = inputs.swmmplus.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs {
+  inherit (inputs) swmmplus;
+  craneLib = swmmplus.inputs.crane.mkLib pkgs;
+  ukmmRev = "d6a36e87542515c27870d5096c316ff6c0121e95";
+  swmm = swmmplus.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs {
     doCheck = false;
+    cargoVendorDir = craneLib.vendorCargoDeps {
+      src = swmmplus.outPath;
+      overrideVendorGitCheckout =
+        crates: drv:
+        if
+          lib.any (crate: crate.source == "git+https://github.com/ustruct/ukmm?branch=swmm#${ukmmRev}") crates
+        then
+          drv.overrideAttrs {
+            src = pkgs.fetchFromGitHub {
+              owner = "NiceneNerd";
+              repo = "ukmm";
+              rev = ukmmRev;
+              hash = "sha256-+tPKJvZ5HNpqYScI1MZ03u4lSdjCjawyWmK91Jb63r0=";
+            };
+          }
+        else
+          drv;
+    };
   };
 
   savage-wind = pkgs.writeShellApplication {
