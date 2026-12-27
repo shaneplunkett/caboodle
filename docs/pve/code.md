@@ -171,10 +171,11 @@ systemctl --user -M shane@ start t3code
   Tailscale's own resolver at `100.100.100.100`, which answers whatever
   `--accept-dns` says. Every other name still goes to Blocky over the LAN.
   Without it T3 shows every linked machine as unreachable.
-- **nh's clean runs weekly and leaves gcroots alone.** Every other guest
-  cleans daily and again after each deploy, which here would drop every
-  worktree's dev shell while an agent is using it. A deleted worktree's roots
-  dangle, and the next collection takes what they held.
+- **Builds can fill the disk between cleans.** The Nix daemon collects
+  unused store paths when space runs low during a build. It respects the
+  roots that keep each worktree's dev shell alive. The weekly and post-deploy
+  runs of `nh clean` leave those roots alone too. Once a worktree is gone,
+  the next collection can reclaim what only that worktree needed.
 - **nix-ld is on**, from `modules/workstation/nixos/nix-ld.nix`, which the
   desktop shares. T3 downloads Google's prebuilt `chrome-headless-shell` for
   its browser tabs and HTML renders and has no setting for a Nix-built one,
