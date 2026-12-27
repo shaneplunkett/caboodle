@@ -125,7 +125,7 @@ let
           prePnpmInstall
           ;
         fetcherVersion = 5;
-        hash = "sha256-h7l/3pS4sBtP244TH4XpWRkf0Gd8nFUGQ4NyQ7VYy5I=";
+        hash = "sha256-17nEz52MVS4lZkP5sPaOuLJAxJvj8AUhn0M5lm3eUZA=";
       };
 
       postPatch = ''
