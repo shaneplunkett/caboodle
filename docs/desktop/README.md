@@ -206,14 +206,17 @@ leaves that file alone. Saves are in `~/.local/share/PengVIn/saves`.
 - The commit is pinned in the package rather than a flake input, so the
   weekly lock update can't change the version under a playthrough. To
   bump it, change `rev`, `version` and the two hashes in `default.nix`, then
-  match `tag` and `rev` in `radv.nix` to upstream's `radv.rs`. The build
-  fails if those two don't match.
+  match `tag` and `rev` in `radv.nix` to `TAG` and `COMMIT` in
+  `crates/pengvin-core/src/mesa.rs`. The build fails if they don't match.
 - PengVIn normally compiles its driver into `~/.local/share/PengVIn/deps`.
-  The package points it at the driver Nix built, whose stamp has to match
-  the patch and compiler options PengVIn expects. If it doesn't, PengVIn
-  tries to rebuild the driver before launch and fails.
-- The driver's build ID is worked out the way PengVIn does it. It keys
-  the shader cache, so a different ID means compiling every shader again.
+  Here Nix owns RADV, so `pengvin setup mesa` checks the driver instead of
+  rebuilding it. The package runs that check with `--dry-run` at build time.
+- PengVIn shares a Mesa patch between AMD and NVIDIA. The build uses
+  PengVIn's own Rust code to pick the RADV flags and the AMD part of the
+  patch for the stamp. The shader cache keys off a separate build ID,
+  which also excludes the paths in `WITHOUT_SHADERS` in
+  `apps/pengvin/src/setup/mesa.rs`. A different ID means compiling every
+  shader again.
 - The save picker and the other pop-ups are separate windows. Tiled, one takes
   the game out of fullscreen and the game doesn't go back, so Hyprland floats
   them. They have no app ID, so the rule matches their titles, and a new
