@@ -346,11 +346,11 @@
     },
     "nix-config-private": {
       "locked": {
-        "lastModified": 1796622923,
-        "narHash": "sha256-4WGf7uKa0+iVUN/1FtbQsG9d6cWV7YAjxjR/kTjvHuQ=",
+        "lastModified": 1798356355,
+        "narHash": "sha256-zyjic/npQiQexiuL//+qfL7FkAHypDqLqfZM9FCtOx0=",
         "owner": "shaneplunkett",
         "repo": "nix-config-private",
-        "rev": "5253be8aece710eef8b0eaa912e39cf752369500",
+        "rev": "0f7bb802531c0c4fe14987a6a30394625bd2c1f8",
         "type": "github"
       },
       "original": {
