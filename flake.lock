@@ -763,11 +763,11 @@
     "vex-code": {
       "flake": false,
       "locked": {
-        "lastModified": 1797568638,
-        "narHash": "sha256-acF4qzlSRY0PXayyeuZb6u4KDTSnf98S5W3oMOlhYpw=",
+        "lastModified": 1798349274,
+        "narHash": "sha256-L8X766eYnuyF/r5gYvUFkh9G2t+b5UvmPYvBRbioezA=",
         "owner": "shaneplunkett",
         "repo": "vex-code",
-        "rev": "8c7fce5cfd349f81948bfa27dfbffad310538ce1",
+        "rev": "a5403195f0892ceb02bc6a4acd719a911392365c",
         "type": "github"
       },
       "original": {

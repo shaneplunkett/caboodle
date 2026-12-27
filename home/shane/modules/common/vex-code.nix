@@ -117,7 +117,6 @@ in
       githubStarPromptDismissed = true;
       continueThreadsAfterServerUpdate = true;
       threadGroupsEnabled = true;
-      mcpGatewayEnabled = true;
       workflowsEnabled = true;
       defaultAutoPull = true;
       pullRequestMergeMethod = "rebase";
