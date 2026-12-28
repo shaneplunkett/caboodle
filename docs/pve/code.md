@@ -61,6 +61,14 @@ rbw unlock
 
 The MCP servers keep working, since their tokens are in T3 and not in rbw.
 
+A deploy leaves it unlocked. rbw normally starts its agent as a child of
+whatever asked first, which here was T3 or one of its threads, so restarting
+T3 killed the agent and locked the vault. `home/shane/rbw-agent.nix` puts a
+`rbw-agent` ahead of the real one on the `PATH` that starts a user service
+instead. A deploy that changes the service leaves the running agent alone,
+so a new rbw is picked up after `rbw stop-agent` or a reboot, and either one
+means unlocking again.
+
 ## MCP servers
 
 T3 hands the agents their MCP servers, from its own list in Settings, and

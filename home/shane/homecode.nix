@@ -3,6 +3,7 @@
   imports = [
     ./modules/common
     ./dev-server
+    ./rbw-agent.nix
   ];
 
   home = {
