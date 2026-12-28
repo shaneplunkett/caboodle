@@ -15,9 +15,8 @@ the host has to keep:
 - **The ports.** Sonarr Anime is a second Sonarr on its own port, not a
   remapped container port.
 - **The API keys.** Sonarr, Sonarr Anime, Radarr, Prowlarr and SABnzbd get
-  theirs from agenix. Seerr, Tautulli and Maintainerr keep theirs in
-  their data folders, and Deluge's web password (what Sonarr and Radarr log in
-  with) is in `web.conf`.
+  theirs from agenix. Seerr and Tautulli keep theirs in their data folders, and
+  Deluge's web password (what Sonarr and Radarr log in with) is in `web.conf`.
 
 ## Media
 
@@ -28,9 +27,9 @@ and files still land as 99:100.
 
 ## Containers
 
-Maintainerr, Calibre-Web-Automated and Dispatcharr have no NixOS
-module, so they run under Podman with `virtualisation.oci-containers`. Renovate opens the
-pull requests that move their images.
+Calibre-Web-Automated and Dispatcharr have no NixOS module, so they run under
+Podman with `virtualisation.oci-containers`. Renovate opens the pull requests
+that move their images.
 
 - **Podman needs `XDG_RUNTIME_DIR=/run`.** Without it, rootful Podman puts
   network namespaces in `/run/user/0`, and every root SSH login (like a
