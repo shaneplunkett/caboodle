@@ -47,7 +47,7 @@ things follow it:
 
 - **Home Assistant treats it as a power cut** and turns lights and plugs
   off ([home](home.md#after-a-power-cut)).
-- **Cube's plex, arr, music and dlna lose the NAS while PVE is away.** The
+- **Cube's plex, arr and dlna lose the NAS while PVE is away.** The
   mounts are `soft`, so they pick the shares up again without help.
 
 ## Changing the network

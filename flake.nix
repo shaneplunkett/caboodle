@@ -461,17 +461,6 @@
           };
         };
 
-        music = incus "music" {
-          homelab.lanAddress = "192.168.1.156";
-          homelab.guest = {
-            host = "cube";
-            cores = 2;
-            memory = 2048;
-            disk = 32;
-            mounts."/mnt/media" = "/mnt/media";
-          };
-        };
-
         recipes = incus "recipes" {
           homelab.lanAddress = "192.168.1.157";
           homelab.guest = {
