@@ -47,9 +47,8 @@ by Prometheus on another host.
   `scripts/report-deploy-failure.sh`, to the bridge's LAN address, in Alertmanager's
   shape. Alertmanager stays on loopback. The bridge has no login and anything that
   reaches it can file an urgent issue, so the firewall lets in only the addresses in
-  `allowedSources`, the way paperless-gpt lets in only the ingress host. If the LAN
-  address isn't up yet the bridge exits and `Restart` brings it back, so loopback
-  waits on the LAN for those few seconds.
+  `allowedSources`. If the LAN address isn't up yet the bridge exits and `Restart`
+  brings it back, so loopback waits on the LAN for those few seconds.
 - A `DeployFailed` issue's card links to Prometheus's alerts page, like every card,
   because that URL is how the bridge finds the issue again. Prometheus has never
   heard of this alert, so the page is empty. The run's link is in the issue's body.

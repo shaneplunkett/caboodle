@@ -83,12 +83,6 @@ in
           order = 1;
           priority = -100;
         };
-        shelfarr = {
-          name = "shelfarr";
-          order = 2;
-          priority = -100;
-          dir = "${downloads}/books-ingest";
-        };
       };
     };
   };

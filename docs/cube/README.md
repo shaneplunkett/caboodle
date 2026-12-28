@@ -4,7 +4,7 @@
 
 NixOS host that runs the Incus guests that need Quick Sync or should stay
 off PVE: plex, arr and dlna beside it, monitoring and dns2 so they outlive
-PVE, and photos, paper and music. Its config is `hosts/cube`. Incus, and
+PVE, and photos and music. Its config is `hosts/cube`. Incus, and
 looking after a guest, is in [incus](../../modules/services/incus/README.md).
 
 Per-service docs:
@@ -13,7 +13,6 @@ Per-service docs:
 - [dispatcharr.md](dispatcharr.md)
 - [plex.md](plex.md)
 - [photos.md](photos.md)
-- [paper.md](paper.md)
 - [music.md](music.md)
 
 ## Deploying

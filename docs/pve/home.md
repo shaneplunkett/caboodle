@@ -1,7 +1,7 @@
 # Home
 
-NixOS Incus container on PVE running Home Assistant, with Zigbee2MQTT, Matter
-and Music Assistant beside it. Its size and VLAN leg are `homelab.guest` in
+NixOS Incus container on PVE running Home Assistant, with Zigbee2MQTT and
+Matter beside it. Its size and VLAN leg are `homelab.guest` in
 `flake.nix`, `terraform/incus.tf` makes it, and the services are imported in
 `hosts/home.nix`.
 
@@ -11,13 +11,12 @@ Home Assistant runs from the official image, not the nixpkgs module. The
 nixpkgs build has no pip, so every new integration would need a PR first,
 and HACS can't work at all. Most of its config lives in the UI anyway.
 
-- **The disk has to hold every image twice.** A deploy pulls the new Home
-  Assistant and Music Assistant images while the old ones and the old system
-  generation are still there, and `clean-after-deploy` only prunes after the
-  containers have tried to start. Too small, and a week where both images
-  move fails the deploy with podman's "no space left on device", then passes
-  on the next one, after the prune. Size it for that peak, not for what `df`
-  shows at rest.
+- **The disk has to hold the image twice.** A deploy pulls the new Home
+  Assistant image while the old one and the old system generation are still
+  there, and `clean-after-deploy` only prunes after the container has tried
+  to start. Too small, and an update fails the deploy with podman's "no space
+  left on device", then passes on the next one, after the prune. Size it for
+  that peak, not for what `df` shows at rest.
 - **The prune waits for the containers by starting them.** `clean-after-deploy`
   is ordered after every container's unit, but a switch starts each changed
   unit as its own job, and systemd only holds a job back for one that's already
@@ -231,46 +230,10 @@ with a Matter code to pair with directly.
   automations run in `single` mode and end with a short delay, so they act
   once.
 
-## Music Assistant
-
-It has no OIDC login, so it sits behind the oauth2-proxy gate. Its own login
-can't be turned off either, so it asks for its admin password,
-`music-assistant-admin` in Bitwarden, after the passkey.
-
-First setup:
-
-1. Open `https://music.shaneplunkett.com` and create the admin account.
-2. In Home Assistant, add the Music Assistant integration with
-   `http://localhost:8095`, then press Authenticate and sign in as the admin.
-
-- **Leave the stream server's published IP on auto.** AirPlay speakers only
-  take clock packets from that address. The host is on two networks, so
-  pinning it to one silences every AirPlay speaker on the other.
-- **The Bose has to play over AirPlay 2, not Cast.** Cast has the speaker
-  pull audio from the published address, which on auto is the main LAN, and
-  the IoT VLAN can't reach it. A Bose playing over Cast stays silent.
-- **The Bose's Google Cast is off** until it's turned on in the Bose app,
-  and Home Assistant's Cast integration needs it.
-
-The Music dashboard's card is added to HACS as a custom repository, since it
-isn't in the default list, and its queue tab needs `droans/mass_queue`.
-
-### YouTube Music
-
-The source logs in with a browser cookie, and a PO token server vouches
-that it's a real browser. Music Assistant installs the newest PO token
-plugin when it starts, so the server tracks the newest release too,
-whatever version Music Assistant's docs name.
-
-When the source fails with a 401 or "Unable to fetch PO Token", run
-`tools/music-assistant/youtube-cookie.py`. It throws its Chrome profile away
-on purpose: Google swaps the cookies in any browser that keeps using
-YouTube, which kills the copy Music Assistant holds.
-
 ## The living room
 
 The Apple TV and the Bose soundbar share the TV, so the Apple TV is a
-remote, not a speaker, and its Music Assistant player is disabled. The
+remote, not a speaker. The
 YouTube script on the Home page puts the telly on in the order these need.
 
 - **Pairing the Apple TV asks for three codes,** each shown on the TV.
@@ -283,6 +246,8 @@ YouTube script on the Home page puts the telly on in the order these need.
 - **The Bose has to be on its TV input before the TV wakes.** If it's still
   on AirPlay, eARC doesn't come up and the TV falls back to its own speakers
   without retrying.
+- **The Bose's Google Cast is off** until it's turned on in the Bose app,
+  and Home Assistant's Cast integration needs it.
 - **The Bose integration** (`cavefire/Bose-Homeassistant`) wants a Bose
   account password, used once to fetch a key. An account made with Sign in
   with Apple has none until one's set through Bose's forgot password page.

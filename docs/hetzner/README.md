@@ -97,6 +97,12 @@ itself, its SFTP and its usage, since a full box fails every host at once.
 
 Their final archives are on the box under `<service>-final-archives/`.
 
+`gym` (openGym) and `paper` (Paperless) kept their restic repos instead, on the
+box and in R2. They stay in `backup_hosts` in `terraform/locals.tf`, since that
+list makes the login and the bucket, and `backup-<host>.age` and
+`backup-r2-<host>.age` still open them. Read one from a laptop as above.
+Paperless's documents are in `/var/lib/paperless/export`, originals included.
+
 ## Gotchas
 
 - **Keep the restic password to letters and digits.** systemd reads the
