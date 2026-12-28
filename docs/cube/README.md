@@ -4,8 +4,8 @@
 
 NixOS host that runs the Incus guests that need Quick Sync or should stay
 off PVE: plex, arr and dlna beside it, monitoring and dns2 so they outlive
-PVE, and photos and music. Its config is `hosts/cube`. Incus, and
-looking after a guest, is in [incus](../../modules/services/incus/README.md).
+PVE, and photos. Its config is `hosts/cube`. Incus, and looking after a guest,
+is in [incus](../../modules/services/incus/README.md).
 
 Per-service docs:
 
@@ -13,7 +13,6 @@ Per-service docs:
 - [dispatcharr.md](dispatcharr.md)
 - [plex.md](plex.md)
 - [photos.md](photos.md)
-- [music.md](music.md)
 
 ## Deploying
 
@@ -24,12 +23,12 @@ that touches `br0` or the uplink. Its keyboard is the JetKVM.
 ## NAS storage
 
 Cube mounts PVE's Media and Programs shares over NFS at `/mnt/media` and
-`/mnt/programs`, and passes them to plex, arr, music and dlna as Incus
-`disk` devices. The mounts are `soft`, so a dead PVE gives errors rather than
+`/mnt/programs`, and passes them to plex, arr and dlna as Incus `disk`
+devices. The mounts are `soft`, so a dead PVE gives errors rather than
 processes stuck in D state. Incus waits for both mounts to finish trying,
 for up to 30 seconds each, but they're `nofail`: if PVE is down at boot,
-Incus starts anyway so dns2 and monitoring come up, and plex, arr, music
-and dlna see an empty folder. The first gotcha below fixes that.
+Incus starts anyway so dns2 and monitoring come up, and plex, arr and
+dlna see an empty folder. The first gotcha below fixes that.
 
 Boot holds `network-online` until `br0` has its IPv4 address
 (`--interface=br0` on the wait), so the mounts never run before DHCP
@@ -45,11 +44,11 @@ copy.
 ## Gotchas
 
 - **A share that was down when Cube booted stays empty**, and plex, arr,
-  music and dlna see an empty folder. Mount it, then restart those guests so
+  and dlna see an empty folder. Mount it, then restart those guests so
   they bind the real share:
 
   ```sh
-  ssh root@<cube> 'systemctl restart mnt-media.mount mnt-programs.mount && incus restart plex arr music dlna'
+  ssh root@<cube> 'systemctl restart mnt-media.mount mnt-programs.mount && incus restart plex arr dlna'
   ```
 
   If a mount says `Operation not permitted`, the NAS isn't exporting yet,

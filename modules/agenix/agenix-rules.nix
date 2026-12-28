@@ -13,7 +13,6 @@ let
     rss
     home
     photos
-    music
     recipes
     mirror
     pve
@@ -102,7 +101,6 @@ in
     rss
     home
     photos
-    music
     recipes
     mirror
     pve
@@ -257,20 +255,9 @@ in
   ];
   "backup-music.age".publicKeys = [
     shane
-    music
   ];
   "backup-r2-music.age".publicKeys = [
     shane
-    music
-  ];
-  "aurral-oidc-client-secret.age".publicKeys = [
-    shane
-    music
-    auth
-  ];
-  "aurral-env.age".publicKeys = [
-    shane
-    music
   ];
   "backup-recipes.age".publicKeys = [
     shane

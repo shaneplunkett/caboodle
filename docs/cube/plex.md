@@ -9,7 +9,10 @@ Only the render node is passed through. Plex downloads its own VA-API
 drivers into `Drivers/`, so the host needs nothing extra.
 
 Media is the NAS's Media share passed in at `/mnt/media`, the same path arr
-uses, so library paths match.
+uses, so library paths match. The same share is mounted again at `/data`,
+because the Aurral music library and its playlists were written with
+`/data/downloads/aurral` paths. Aurral is gone, but its songs still play from
+there. Drop the mount once that library is out of Plex.
 
 ## Remote access
 
