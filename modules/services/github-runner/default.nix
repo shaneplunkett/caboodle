@@ -86,6 +86,9 @@ in
     extraOptions = "!include ${inputsTokenFile}";
   };
 
+  programs.nh.clean.dates = lib.mkForce "weekly";
+  systemd.services.clean-after-deploy.enable = false;
+
   networking.hosts = lib.mapAttrs' (
     name: node: lib.nameValuePair node.config.homelab.lanAddress [ name ]
   ) deployed;

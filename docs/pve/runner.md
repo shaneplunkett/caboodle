@@ -587,9 +587,11 @@ that file at boot turns iocost on, for every guest on that disk.
 
 ### Garbage collection
 
-`nh clean` already runs weekly on every NixOS host through `modules/nixos.nix`,
-and NixOS warns against `nix.gc.automatic` beside it. A run roots things in this
-order, under `closures/` in the job's temp directory:
+The runner runs `nh clean` weekly, where `modules/guest.nix` has other guests clean
+daily and after each deploy. Those guests have small disks to protect. Here the clean
+takes the store the next run builds from, and the first deploy after one downloads
+about 50 GB again. NixOS warns against `nix.gc.automatic` beside `nh clean`. A run
+roots things in this order, under `closures/` in the job's temp directory:
 
 1. **The dry run** writes every host's `.drv` files and roots none of them. A
    collection in the moment before the next step only means `nix path-info`
@@ -601,8 +603,9 @@ order, under `closures/` in the job's temp directory:
    build and its push.
 
 The job's last step removes the whole directory whatever happened before it, so after
-the run nothing roots them, the clean takes them, and nothing notices: the next run
-fetches them back from the cache.
+the run nothing roots them. They stay for the next run to reuse until the weekly clean
+or a `min-free` collection takes them, and then that run fetches them back from the
+cache.
 
 The store holds one set of every Linux closure plus whatever a cold build had to
 compile, and a lock-file bump lands most of that again beside it. `min-free` and
