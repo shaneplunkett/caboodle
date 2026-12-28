@@ -15,7 +15,7 @@ the host has to keep:
 - **The ports.** Sonarr Anime is a second Sonarr on its own port, not a
   remapped container port.
 - **The API keys.** Sonarr, Sonarr Anime, Radarr, Prowlarr and SABnzbd get
-  theirs from agenix. Seerr, Tautulli, Maintainerr and Shelfarr keep theirs in
+  theirs from agenix. Seerr, Tautulli and Maintainerr keep theirs in
   their data folders, and Deluge's web password (what Sonarr and Radarr log in
   with) is in `web.conf`.
 
@@ -28,7 +28,7 @@ and files still land as 99:100.
 
 ## Containers
 
-Maintainerr, Shelfarr, Calibre-Web-Automated and Dispatcharr have no NixOS
+Maintainerr, Calibre-Web-Automated and Dispatcharr have no NixOS
 module, so they run under Podman with `virtualisation.oci-containers`. Renovate opens the
 pull requests that move their images.
 
@@ -37,9 +37,6 @@ pull requests that move their images.
   colmena deploy) mounts a fresh tmpfs over that folder. Podman then can't
   find the namespace to tear down, leaves the old port forward behind, and the
   port points at a dead container after the next restart.
-- **Shelfarr binds port 80 as a normal user.** Docker allows that inside
-  containers by default and Podman doesn't, so it gets
-  `net.ipv4.ip_unprivileged_port_start=0`.
 - **Calibre-Web-Automated imports whatever lands in the books-ingest folder**
   into the real library. Never run two of them against the same share.
 

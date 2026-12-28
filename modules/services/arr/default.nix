@@ -33,7 +33,6 @@ in
     ./radarr.nix
     ./sabnzbd.nix
     ./seerr.nix
-    ./shelfarr.nix
     ./sonarr.nix
     ./tautulli.nix
   ];

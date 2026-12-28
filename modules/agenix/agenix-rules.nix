@@ -10,11 +10,9 @@ let
     brain
     auth
     dlna
-    gym
     rss
     home
     photos
-    paper
     music
     recipes
     mirror
@@ -101,11 +99,9 @@ in
     brain
     auth
     dlna
-    gym
     rss
     home
     photos
-    paper
     music
     recipes
     mirror
@@ -153,7 +149,6 @@ in
   ];
   "backup-gym.age".publicKeys = [
     shane
-    gym
   ];
   "backup-rss.age".publicKeys = [
     shane
@@ -173,20 +168,6 @@ in
   ];
   "backup-paper.age".publicKeys = [
     shane
-    paper
-  ];
-  "paperless-oidc-client-secret.age".publicKeys = [
-    shane
-    paper
-    auth
-  ];
-  "paperless-env.age".publicKeys = [
-    shane
-    paper
-  ];
-  "paperless-gpt-env.age".publicKeys = [
-    shane
-    paper
   ];
   "zigbee2mqtt-secret.age".publicKeys = [
     shane
@@ -258,7 +239,6 @@ in
   ];
   "backup-r2-gym.age".publicKeys = [
     shane
-    gym
   ];
   "backup-r2-rss.age".publicKeys = [
     shane
@@ -274,7 +254,6 @@ in
   ];
   "backup-r2-paper.age".publicKeys = [
     shane
-    paper
   ];
   "backup-music.age".publicKeys = [
     shane

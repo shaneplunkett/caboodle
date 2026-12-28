@@ -4,10 +4,6 @@
   inputs = {
 
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-gotenberg8 = {
-      url = "github:nixos/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
-      flake = false;
-    };
     nixpkgs-pocket-id2 = {
       url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
       flake = false;
@@ -444,16 +440,6 @@
           };
         };
 
-        gym = incus "gym" {
-          homelab.lanAddress = "192.168.1.209";
-          homelab.guest = {
-            host = "pve";
-            cores = 1;
-            memory = 1024;
-            mac = "BC:24:11:C4:3F:EC";
-          };
-        };
-
         rss = incus "rss" {
           homelab.lanAddress = "192.168.1.153";
           homelab.guest = {
@@ -472,16 +458,6 @@
             memory = 8192;
             disk = 250;
             mac = "BC:24:11:CA:51:3A";
-          };
-        };
-
-        paper = incus "paper" {
-          homelab.lanAddress = "192.168.1.155";
-          homelab.guest = {
-            host = "cube";
-            memory = 8192;
-            disk = 32;
-            mac = "BC:24:11:2A:A7:BB";
           };
         };
 

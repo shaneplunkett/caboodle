@@ -28,8 +28,6 @@ let
     dispatcharr = [ ];
     rss = [ "/api/" ];
     zigbee = [ ];
-    music = [ ];
-    papergpt = [ ];
   };
 
   externalRoutes = {

@@ -25,7 +25,7 @@ home/              Shane's home-manager configs, one per machine, and their modu
 pkgs/              packages the flake builds itself, and the overlays that add them for workstations
 terraform/         Incus containers, Hetzner, Cloudflare
 docs/              notes that the code can't explain
-tools/             small helpers (minirack planner, Music Assistant's YouTube cookie)
+tools/             small helpers (minirack planner)
 ```
 
 ## Nix hosts
@@ -204,6 +204,3 @@ and where it is going.
 
 - [minirack](tools/minirack/README.md): a visual planner for the 10" minirack
   layout and cabling. Run `bun tools/minirack/server.ts`.
-- `tools/music-assistant/youtube-cookie.py`: signs in to YouTube Music in a
-  throwaway Chrome profile and hands the cookie to Music Assistant. Run it
-  when the YouTube Music source starts failing.

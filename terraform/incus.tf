@@ -206,8 +206,3 @@ moved {
   from = unifi_client.cube_guest["photos"]
   to   = unifi_client.guest["photos"]
 }
-
-moved {
-  from = unifi_client.cube_guest["paper"]
-  to   = unifi_client.guest["paper"]
-}
