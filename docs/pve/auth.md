@@ -73,9 +73,9 @@ host. A route goes behind it by adding its name to `gated` in
 sign-in covers every gated app.
 
 The open paths are how the apps talk to each other through ingress, like
-Maintainerr calling the arr apps on `/api/`, or SABnzbd fetching NZBs from
-Prowlarr. Every open path still needs that app's API key. Before gating a new
-app, search the arr host's `/var/lib` for its hostname to find what calls it.
+SABnzbd fetching NZBs from Prowlarr. Every open path still needs that app's API
+key. Before gating a new app, search the arr host's `/var/lib` for its hostname
+to find what calls it.
 
 - **Pocket ID doesn't verify emails** without a mail server, so every
   `email_verified` claim is false. oauth2-proxy refuses those by default,
