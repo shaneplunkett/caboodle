@@ -26,6 +26,7 @@ let
     project_doc_max_bytes = 65536;
 
     check_for_update_on_startup = false;
+    model_instructions_file = "${./vex-base-instructions.md}";
 
     agents.max_concurrent_threads_per_session = 10;
 
