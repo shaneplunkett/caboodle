@@ -20,7 +20,7 @@ let
   codexHooks = aiHelpers.linkedHooksFor "codex" hookLinks;
 
   codexSettings = {
-    model = "gpt-5.6-sol";
+    model = "gpt-6.3-astra";
     model_reasoning_effort = "high";
     project_doc_max_bytes = 65536;
 
