@@ -22,6 +22,7 @@ let
   codexSettings = {
     model = "gpt-6.3-astra";
     model_reasoning_effort = "high";
+    model_context_window = 872000;
     project_doc_max_bytes = 65536;
 
     agents.max_concurrent_threads_per_session = 10;
