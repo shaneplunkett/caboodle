@@ -24,6 +24,8 @@ let
     model_reasoning_effort = "high";
     project_doc_max_bytes = 65536;
 
+    check_for_update_on_startup = false;
+
     agents.max_concurrent_threads_per_session = 10;
 
     features = {
@@ -149,6 +151,7 @@ let
 
       managed = read_toml(managed_path)
       target = read_toml(target_path)
+      delete_path(target, ("features", "js_repl"))
       hook_state = target.get("hooks", {}).get("state")
 
       for path in REPLACE_SUBTREES:
