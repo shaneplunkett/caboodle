@@ -142,6 +142,10 @@ in
     ingress
     auth
   ];
+  "coolify-oidc-client-secret.age".publicKeys = [
+    shane
+    auth
+  ];
   "apps-cookie-secret.age".publicKeys = [
     shane
     ingress

@@ -13,6 +13,7 @@ let
   sqlite3 = lib.getExe' pkgs.sqlite "sqlite3";
   db = "${cfg.dataDir}/data/pocket-id.db";
   dumps = "${cfg.dataDir}/dumps";
+  coolifyOidc = "https://coolify.apps.shaneplunkett.dev/auth/oidc";
 
   clients = lib.concatMapAttrs (_: node: node.config.homelab.oidcClients) nodes;
   clientIds = lib.concatMap (node: lib.attrNames node.config.homelab.oidcClients) (
@@ -47,6 +48,13 @@ in
     ]
     ++ clientSecrets;
     monitoring.units = [ "pocket-id-clients.service" ];
+    oidcClients.coolify = {
+      name = "Coolify";
+      callbackURLs = [ "${coolifyOidc}/callback" ];
+      launchURL = "${coolifyOidc}/redirect";
+      groups = [ "apps_admins" ];
+      secret = "coolify-oidc-client-secret";
+    };
   };
 
   assertions = [
