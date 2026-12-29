@@ -77,11 +77,11 @@ SABnzbd fetching NZBs from Prowlarr. Every open path still needs that app's API
 key. Before gating a new app, search the arr host's `/var/lib` for its hostname
 to find what calls it.
 
-- **Pocket ID doesn't verify emails** without a mail server, so every
-  `email_verified` claim is false. oauth2-proxy refuses those by default,
-  which shows up as a 500 after signing in. It runs with
-  `insecure-oidc-allow-unverified-email`, which is safe because the group
-  decides who gets in, not the email.
+- **An unverified email** causes a 500 after sign-in with oauth2-proxy's
+  defaults. The gate uses `insecure-oidc-allow-unverified-email` because
+  the group decides who gets in. Apps that link accounts by email, like
+  [Coolify](coolify.md#sign-in-with-pocket-id), still need a verified
+  address. Without a mail server, an admin can mark it verified in Pocket ID.
 - **oauth2-proxy can't start while Pocket ID is down.** It fetches Pocket ID's
   discovery document once, at start, and exits if that fails. The request goes
   through ingress's own nginx, so a 502 from there counts. On systemd's

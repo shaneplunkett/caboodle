@@ -18,6 +18,23 @@ forward points at the apps, the dashboard or a webhook.
    on its default ports. Our nginx handles its TLS, realtime and terminal
    paths separately from the app proxy.
 
+## Sign in with Pocket ID
+
+The Private apps client gets you through nginx. The Coolify client signs
+you into the dashboard. Both use `apps_admins`, but each has its own
+callback and secret.
+
+After the auth deploy, open [OpenID Connect](https://coolify.apps.shaneplunkett.dev/settings/oauth/oidc)
+in Coolify. Set the issuer to `https://auth.shaneplunkett.com`, the client
+ID to `coolify` and the secret to the Bitwarden entry
+`coolify-oidc-client-secret`. The callback is
+`https://coolify.apps.shaneplunkett.dev/auth/oidc/callback`.
+
+Keep PKCE and verified email on. Turn off OIDC user creation and automatic
+Root team membership before enabling the provider. The first sign-in links
+the existing account by its verified Pocket ID email. Keep the local
+password as a fallback if the dashboard's OIDC settings break.
+
 ## Adding an app
 
 For the first test, use an app without important data. Add its private
