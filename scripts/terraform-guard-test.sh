@@ -69,6 +69,7 @@ passes 'a delete outside the guests' "$(plan "$quiet_runner,$(change "$other" '[
 for actions in '["delete"]' '["delete","create"]' '["create","delete"]'; do
   refuses "$actions on another guest" "$(plan "$quiet_runner,$(change "$guest" "$actions")")"
 done
+refuses 'a VM outside the container map' "$(plan "$quiet_runner,$(change incus_instance.coolify '["delete"]')")"
 refuses 'a move of another guest that deletes it' \
   "$(plan "$quiet_runner,"'{"address":"incus_instance.moved","previous_address":"'"$guest"'","change":{"actions":["delete"]}}')"
 

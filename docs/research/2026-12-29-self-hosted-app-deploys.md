@@ -1,11 +1,11 @@
 # Deploying apps without a caboodle merge
 
 - **Question:** Can we provision one guest and get Vercel-style deploys from independent app repos? Are Coolify and Dokploy still good picks?
-- **Researched:** 2026-12-29, quick, by Web Agents. This is a proposal, not a deployed service.
+- **Researched:** 2026-12-29, quick, by Web Agents. See [the private setup](../pve/coolify.md) for the implementation.
 
 ## What I'd try
 
-Start with one private GitHub repo on Coolify. Open a PR that changes both
+If GitHub events are connected later, start with one private repo. Open a PR that changes both
 a web app and its Compose file. Check that the link on the PR serves the
 new version with disposable data. Push again, then close it. The same URL
 should update and then stop serving the app. Repeat with a second repo
@@ -32,8 +32,8 @@ if we'd rather manage their lifecycle in each workflow.
 
 ## What belongs where
 
-- Caboodle provisions a dedicated Ubuntu LTS Incus VM on PVE and owns its
-  network, backups, monitoring and ingress. Keep Docker inside the VM.
+- Caboodle provisions a dedicated Debian Incus VM on PVE and owns its
+  network, local snapshots and ingress. Keep Docker inside the VM.
   [Today's guest resource](../../terraform/incus.tf) uses a NixOS container
   image with nesting on. A VM needs a separate image and provisioning path.
   That buys a separate kernel and keeps Docker's kernel requirements off
@@ -47,16 +47,9 @@ if we'd rather manage their lifecycle in each workflow.
   [media cookie](../../modules/services/nginx-ingress/oauth2-proxy.nix)
   off app hosts and strip the gate's own session cookie before proxying.
   Restrict direct access to the VM so apps can't bypass the gate.
-- Each app repo runs its own tests on GitHub-hosted runners. Require those
-  checks before merging to a protected main branch, then let Coolify deploy
-  on push to main. For checks that must pass *after* merge, disable push
-  deploys and have CI publish the tested image and trigger deployment on
-  success. Verify the deployed revision, not just webhook acceptance.
-  Don't reuse [caboodle's runner](../pve/runner.md#the-guard).
-- Keep the panel private. Route only the signed GitHub App webhook through
-  a tunnel for GitHub delivery. An authenticated deploy call from hosted CI
-  needs its own route or private connectivity. Neither requires making
-  preview pages public.
+- Keep GitHub webhooks private too. The GitHub App can send events to a
+  tunnel, but that would make a webhook public. Use manual deploys until
+  a private CI path is available. Keep app jobs off [caboodle's runner](../pve/runner.md#the-guard).
 
 ## Searched
 
@@ -70,7 +63,7 @@ if we'd rather manage their lifecycle in each workflow.
 1. Maintenance: both published stable releases this month.
 2. Automatic previews and cleanup: answered for GitHub PRs, not arbitrary branches.
 3. Passing CI: answered for deploy triggers. No live deployment tested.
-4. VM or container: answered for kernel isolation. PVE capacity and VM boot support still need checking.
+4. VM or container: answered for kernel isolation. PVE has KVM, QEMU and room for the guest. First boot still needs checking.
 
 ## Claims
 
@@ -101,7 +94,7 @@ if we'd rather manage their lifecycle in each workflow.
 
 ## Gaps
 
-The proposed ingress chain hasn't run here. Test redirects, WebSockets,
-the Pocket ID callback and webhook delivery before relying on it. Confirm
+The Pocket ID callback, authenticated WebSockets and first app still need
+a live test. If private CI is added, test deployment and preview cleanup. Confirm
 that a failed check leaves the previous release serving traffic. Before
 keeping data, test restoring Coolify's state, keys and app data separately.

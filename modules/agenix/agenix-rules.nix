@@ -137,6 +137,15 @@ in
     shane
     monitoring
   ];
+  "apps-oidc-client-secret.age".publicKeys = [
+    shane
+    ingress
+    auth
+  ];
+  "apps-cookie-secret.age".publicKeys = [
+    shane
+    ingress
+  ];
   "oauth2-proxy-client-secret.age".publicKeys = [
     shane
     ingress

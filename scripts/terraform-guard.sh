@@ -16,7 +16,7 @@
 set -eu
 
 runner='incus_instance.guest["runner"]'
-guests='incus_instance.guest['
+guests='incus_instance.'
 desktop='Apply it from the desktop with scripts/terraform.sh apply while the runner is idle.'
 
 if ! command -v jq >/dev/null 2>&1; then
