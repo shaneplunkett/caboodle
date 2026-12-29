@@ -2,6 +2,12 @@ provider "incus" {
   accept_remote_certificate = true
 
   remote {
+    name     = "images"
+    address  = "https://images.linuxcontainers.org"
+    protocol = "simplestreams"
+  }
+
+  remote {
     name    = "pve"
     address = "https://${local.network.devices.pve.ip}:8443"
   }

@@ -59,6 +59,7 @@ in
       };
       customDNS = {
         mapping = {
+          "apps.shaneplunkett.dev" = nodes.ingress.config.homelab.lanAddress;
           "shaneplunkett.com" = nodes.ingress.config.homelab.lanAddress;
           ${cache.name} = nodes.cache.config.homelab.lanAddress;
         };

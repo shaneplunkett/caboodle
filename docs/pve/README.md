@@ -12,6 +12,7 @@ Per-service docs:
 - [brain.md](brain.md)
 - [cache.md](cache.md)
 - [code.md](code.md)
+- [coolify.md](coolify.md)
 - [home.md](home.md)
 - [mirror.md](mirror.md)
 - [recipes.md](recipes.md)

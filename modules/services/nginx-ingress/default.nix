@@ -64,7 +64,10 @@ let
   routes = externalRoutes // hiveRoutes;
 in
 {
-  imports = [ ./oauth2-proxy.nix ];
+  imports = [
+    ./oauth2-proxy.nix
+    ./apps.nix
+  ];
 
   homelab.secrets = [ "cloudflare-dns" ];
 
