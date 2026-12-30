@@ -41,6 +41,8 @@
     restartAfterFreeze = true;
   };
 
+  homebrew.casks = [ "chatgpt" ];
+
   system = {
     defaults.loginwindow.autoLoginUser = "shane";
     activationScripts.postActivation.text = ''
