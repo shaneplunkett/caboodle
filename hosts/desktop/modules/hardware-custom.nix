@@ -24,6 +24,7 @@
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0fd9", ATTR{idProduct}=="0070", ATTR{power/autosuspend}="-1", ATTR{power/control}="on"
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0fd9", ATTR{idProduct}=="0094", ATTR{power/autosuspend}="-1", ATTR{power/control}="on"
+    ACTION=="add", SUBSYSTEM=="hidraw", KERNELS=="0003:0FD9:0084.*", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="opendeck-reconnect.service"
   '';
   services.udev.packages = [
     (pkgs.writeTextFile {
