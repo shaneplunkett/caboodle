@@ -3,6 +3,7 @@
 
   imports = [
     ./modules/common
+    ./modules/darwin/ardia.nix
     ./modules/mini-server/bluebubbles.nix
     ./modules/mini-server/vex-code.nix
   ];

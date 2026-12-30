@@ -124,9 +124,6 @@ in
     mimeApps = {
       enable = true;
       defaultApplications = {
-        "text/html" = "google-chrome.desktop";
-        "x-scheme-handler/http" = "google-chrome.desktop";
-        "x-scheme-handler/https" = "google-chrome.desktop";
         "x-scheme-handler/t3code" = "t3code.desktop";
         "video/*" = "mpv.desktop";
       };

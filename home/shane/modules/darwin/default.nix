@@ -3,6 +3,7 @@
 
   imports = [
     ../vesktop.nix
+    ./ardia.nix
     ./omniwm.nix
     ./vicinae.nix
   ];

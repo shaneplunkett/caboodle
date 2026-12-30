@@ -69,6 +69,14 @@ missing, then won't look on the cache for those paths for an hour
 also why `colmena apply-local` doesn't work on a Mac: it matches the node
 name against the hostname.
 
+## The default browser on a Mac
+
+macOS asks before it changes the default browser, and only a click on the
+screen answers it. A login agent asks for Ardia on every Mac, so the first
+switch pops that box up: click "Use Ardia". On the mini that means over
+Screen Sharing. Once Ardia is the default the agent does nothing, and if
+you turn it down it asks again at the next login.
+
 ## Asking a host what it runs
 
 Every host in the hive knows the commit it was built from:

@@ -21,8 +21,14 @@
   {
     key = "B";
     scrolling = true;
-    classes = [ "^google-chrome$" ];
-    macApps = [ "com.google.Chrome" ];
+    classes = [
+      "^ardia$"
+      "^google-chrome$"
+    ];
+    macApps = [
+      "com.ardia.browser"
+      "com.google.Chrome"
+    ];
   }
   {
     key = "T";
