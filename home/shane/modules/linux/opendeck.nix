@@ -15,4 +15,12 @@
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
+
+  systemd.user.services.opendeck-reconnect = {
+    Unit.Description = "Restart OpenDeck when the Stream Deck is plugged in";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe' pkgs.systemd "systemctl"} --user --no-block try-restart opendeck.service";
+    };
+  };
 }

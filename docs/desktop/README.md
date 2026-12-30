@@ -194,7 +194,13 @@ remembers that app's channel from then on.
   and dividers are edits to the PipeWire plugin's `layouts/volume.json`,
   so a plugin update resets them.
 - systemd's `70-uaccess.rules` gives the deck to the logged-in user, so it
-  needs no udev rule of its own.
+  needs no access rule of its own.
+- OpenDeck lists USB devices once, at launch, so it never finds a deck that
+  was unplugged at the time. The deck hangs off the monitor's hub, so that
+  happens whenever the hub is off. A udev rule restarts OpenDeck when the
+  deck appears. Once a release includes
+  https://github.com/nekename/OpenDeck/pull/567, the rule and
+  `opendeck-reconnect` can go.
 
 ## GTA VI
 
