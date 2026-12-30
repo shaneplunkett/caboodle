@@ -235,7 +235,7 @@ in
           ];
         }
         {
-          match.class = "^google-chrome$";
+          match.class = "^(google-chrome|ardia)$";
           focus_on_activate = false;
         }
         {

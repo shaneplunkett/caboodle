@@ -19,6 +19,7 @@
     greedyCasks = true;
 
     casks = [
+      "ardia"
       "ghostty"
       "tailscale-app"
       "wispr-flow"

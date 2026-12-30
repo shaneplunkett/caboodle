@@ -3,7 +3,6 @@ _: {
   homebrew = {
 
     casks = [
-      "ardia"
       "chatgpt"
       "claude"
       "codex-app"

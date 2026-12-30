@@ -72,7 +72,10 @@ let
   azaharLayout = pkgs.writeText "azahar-layout.json" (builtins.toJSON { layout_option = "2"; });
 in
 {
-  imports = [ ./modules/common ];
+  imports = [
+    ./modules/common
+    ./modules/linux/ardia.nix
+  ];
 
   xdg.autostart = {
     enable = true;

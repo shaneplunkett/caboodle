@@ -8,6 +8,7 @@
   imports = [
 
     ./theme.nix
+    ./ardia.nix
     ./files.nix
     ./cosmic.nix
     ./packages.nix
