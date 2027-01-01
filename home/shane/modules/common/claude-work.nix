@@ -11,7 +11,7 @@ let
   workConfigPath = "${config.home.homeDirectory}/${workConfigDir}";
   workSettings = lib.escapeShellArg "${workConfigPath}/settings.json";
   personalInstructions = lib.escapeShellArg "${config.home.homeDirectory}/.claude/**";
-  privacyEnv = lib.escapeShellArg (builtins.toJSON aiHelpers.claudePrivacyEnv);
+  privacySettings = lib.escapeShellArg (builtins.toJSON aiHelpers.claudePrivacy);
   jq = lib.getExe pkgs.jq;
   princessSkills =
     lib.intersectAttrs (builtins.readDir "${inputs.ai-skills}/princess")
@@ -38,8 +38,8 @@ in
       if [ -z "''${DRY_RUN:-}" ]; then
         [ -s ${workSettings} ] || echo '{}' > ${workSettings}
         tmp="$(mktemp ${workSettings}.XXXXXX)"
-        if ! ${jq} -e --arg p ${personalInstructions} --argjson privacy ${privacyEnv} '
-          .env += $privacy
+        if ! ${jq} -e --arg p ${personalInstructions} --argjson privacy ${privacySettings} '
+          . * $privacy
           | .claudeMdExcludes |= ((. // []) | if index($p) then . else . + [$p] end)
         ' ${workSettings} > "$tmp"; then
           rm -f "$tmp"
