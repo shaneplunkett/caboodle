@@ -6,6 +6,7 @@
       inherit (aiHelpers) skills;
 
       settings = {
+        env = aiHelpers.claudePrivacyEnv;
         feedbackSurveyRate = 0;
         autoMemoryEnabled = false;
         model = "opus";

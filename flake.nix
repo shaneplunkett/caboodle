@@ -53,14 +53,14 @@
       url = "github:shaneplunkett/vex-code";
       flake = false;
     };
-    llm-agents.url = "github:numtide/llm-agents.nix/45e671b5e57bf058ad326399fb0d4ce017494d03";
+    llm-agents.url = "github:numtide/llm-agents.nix/1f3a6aa53514aee18d1b8872764eb76cebdfd00b";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
       url = "github:homebrew/homebrew-core/1ea084aa93309f1e80eff5cf4609f04494724992";
       flake = false;
     };
     homebrew-cask = {
-      url = "github:homebrew/homebrew-cask/346ec14cdf897b0eaa2c6963c921bb2297cd6fe1";
+      url = "github:homebrew/homebrew-cask/f37ab773d4f3c0333f58c49363f67370d56986f6";
       flake = false;
     };
     omniwm = {

@@ -6,6 +6,15 @@
 }:
 let
   cache = import ../harmonia/cache.nix;
+  defaultGroups = [
+    "ads"
+    "claude-sift"
+  ];
+  cliClients = map (name: nodes.${name}.config.homelab.lanAddress) [
+    "code"
+    "desktop"
+    "mini"
+  ];
 in
 {
   services.blocky = {
@@ -39,6 +48,17 @@ in
           "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
           "https://big.oisd.nl/domainswild"
         ];
+        denylists.claude-sift = [
+          ''
+            s-cdn.anthropic.com
+          ''
+        ];
+        denylists.claude-diagnostics = [
+          ''
+            http-intake.logs.us5.datadoghq.com
+            browser-intake-us5-datadoghq.com
+          ''
+        ];
         allowlists.ads = [
           ''
             local
@@ -46,7 +66,10 @@ in
             app.pendo.io
           ''
         ];
-        clientGroupsBlock.default = [ "ads" ];
+        clientGroupsBlock = {
+          default = defaultGroups;
+        }
+        // lib.genAttrs cliClients (_: defaultGroups ++ [ "claude-diagnostics" ]);
         blockType = "nxDomain";
         loading = {
           strategy = "fast";

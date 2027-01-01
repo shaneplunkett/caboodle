@@ -120,6 +120,44 @@ Three things make `nrs` compile anyway, and only the first costs real time:
   [the cache's doc](../pve/cache.md#when-its-down) says.
 
 
+## AI privacy and rollback
+
+Training follows the account, not the machine. On a personal account,
+[ChatGPT Data controls](https://chatgpt.com/#settings/DataControls) has
+"Improve the model for everyone" for chat and Codex.
+[Claude privacy](https://claude.ai/settings/privacy) has "Help improve
+our AI models" for chat and Claude Code. Neither switch stops operational
+telemetry. See [the audit](../research/2027-01-01-ai-client-telemetry.md)
+for what the CLI settings cover.
+
+After switching, start a fresh process. Check a harmless turn in each CLI,
+both Claude profiles in T3, and chat, sign-in and a connector in each
+desktop app. Use disposable files. Claude Code's metrics opt-out also
+disables feature flag evaluation, so check Remote Control separately.
+
+Blocky has two independent groups. If sign-in starts looping, try pausing
+`claude-sift`. For problems with the two Datadog intakes, try
+`claude-diagnostics`. The latter only applies to the LAN addresses of
+the desktop, code and mini, but covers **every** app at those addresses.
+The Sift rule applies to every client using Blocky.
+
+To test one group for five minutes on both resolvers without pausing ad
+blocking, run this from code. If the problem clears, revert the offending
+rule by PR. Allow for cached DNS answers before retesting.
+
+```sh
+group=claude-sift
+for host in dns1 dns2; do
+  ssh "root@$host" "curl -fsS 'http://127.0.0.1:4000/api/blocking/disable?groups=$group&duration=5m'"
+done
+```
+
+For a CLI regression, revert the relevant setting and switch again.
+The work Claude and Codex configs are merged into writable files. Removing
+a managed key doesn't undo the last write. Restore its previous value in
+the relevant profile too. Don't roll back the desktop app to change a CLI
+setting.
+
 ## The work Claude
 
 `ccw` and vex-code's Work provider both run Claude Code with `~/.claude-work`
