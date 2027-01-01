@@ -5,8 +5,7 @@
       context = aiHelpers.prompts.personal;
       inherit (aiHelpers) skills;
 
-      settings = {
-        env = aiHelpers.claudePrivacyEnv;
+      settings = aiHelpers.claudePrivacy // {
         feedbackSurveyRate = 0;
         autoMemoryEnabled = false;
         model = "opus";

@@ -132,8 +132,9 @@ for what the CLI settings cover.
 
 After switching, start a fresh process. Check a harmless turn in each CLI,
 both Claude profiles in T3, and chat, sign-in and a connector in each
-desktop app. Use disposable files. Claude Code's metrics opt-out also
-disables feature flag evaluation, so check Remote Control separately.
+desktop app. Use disposable files. Both Claude Code profiles explicitly
+disable [Remote Control](https://code.claude.com/docs/en/remote-control).
+T3 starts the CLI directly and doesn't need the phone or web relay.
 
 Blocky has two independent groups. If sign-in starts looping, try pausing
 `claude-sift`. For problems with the two Datadog intakes, try
