@@ -1,4 +1,5 @@
 {
+  aiHelpers,
   config,
   inputs,
   lib,
@@ -10,6 +11,7 @@ let
   workConfigPath = "${config.home.homeDirectory}/${workConfigDir}";
   workSettings = lib.escapeShellArg "${workConfigPath}/settings.json";
   personalInstructions = lib.escapeShellArg "${config.home.homeDirectory}/.claude/**";
+  privacyEnv = lib.escapeShellArg (builtins.toJSON aiHelpers.claudePrivacyEnv);
   jq = lib.getExe pkgs.jq;
   princessSkills =
     lib.intersectAttrs (builtins.readDir "${inputs.ai-skills}/princess")
@@ -35,14 +37,18 @@ in
       fi
       if [ -z "''${DRY_RUN:-}" ]; then
         [ -s ${workSettings} ] || echo '{}' > ${workSettings}
-        if ! ${jq} -e --arg p ${personalInstructions} '(.claudeMdExcludes // []) | index($p)' ${workSettings} > /dev/null; then
-          tmp="$(mktemp)"
-          if ${jq} --arg p ${personalInstructions} '.claudeMdExcludes = ((.claudeMdExcludes // []) + [$p])' ${workSettings} > "$tmp"; then
-            mv "$tmp" ${workSettings}
-          else
-            rm -f "$tmp"
-            echo "Couldn't add claudeMdExcludes to "${workSettings} >&2
-          fi
+        tmp="$(mktemp ${workSettings}.XXXXXX)"
+        if ! ${jq} -e --arg p ${personalInstructions} --argjson privacy ${privacyEnv} '
+          .env += $privacy
+          | .claudeMdExcludes |= ((. // []) | if index($p) then . else . + [$p] end)
+        ' ${workSettings} > "$tmp"; then
+          rm -f "$tmp"
+          echo "Couldn't update "${workSettings} >&2
+          exit 1
+        elif cmp -s "$tmp" ${workSettings}; then
+          rm -f "$tmp"
+        else
+          mv "$tmp" ${workSettings}
         fi
       fi
     '';

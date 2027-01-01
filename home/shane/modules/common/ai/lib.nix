@@ -7,6 +7,12 @@
   skills = inputs.ai-skills.lib.skills.${pkgs.stdenv.hostPlatform.system};
   inherit (inputs.ai-skills.lib) prompts;
 
+  claudePrivacyEnv = {
+    DISABLE_TELEMETRY = "1";
+    DISABLE_ERROR_REPORTING = "1";
+    DISABLE_FEEDBACK_COMMAND = "1";
+  };
+
   inherit (import ./hooks { inherit pkgs lib; }) vexHooksFor linkedHooksFor;
 
   mkSkillTree =
