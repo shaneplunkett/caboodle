@@ -53,14 +53,14 @@
       url = "github:shaneplunkett/vex-code";
       flake = false;
     };
-    llm-agents.url = "github:numtide/llm-agents.nix/1f3a6aa53514aee18d1b8872764eb76cebdfd00b";
+    llm-agents.url = "github:numtide/llm-agents.nix/63ee6d990d1cd28e4c58f75ae83eaee81b8895e7";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     homebrew-core = {
-      url = "github:homebrew/homebrew-core/1ea084aa93309f1e80eff5cf4609f04494724992";
+      url = "github:homebrew/homebrew-core/0c5e4a9e3a0b4db4399fe14d259bd0d7798f46ea";
       flake = false;
     };
     homebrew-cask = {
-      url = "github:homebrew/homebrew-cask/f37ab773d4f3c0333f58c49363f67370d56986f6";
+      url = "github:homebrew/homebrew-cask/9e304d165ce0e0d4ab9a2ebe0613af4b6527a6fc";
       flake = false;
     };
     omniwm = {
@@ -87,7 +87,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     swmmplus = {
-      url = "github:Revivedx/SWMMPlus/v1.4.1";
+      url = "github:Revivedx/SWMMPlus/v1.5.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wallpapers = {
